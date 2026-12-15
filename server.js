@@ -148,6 +148,30 @@ async function initDb() {
     ON channel_posts(author_id)
   `);
 
+  // ============================================================
+  // ВРЕМЕННО: СБРОС ПАРОЛЯ.
+  // Работает, только если в переменных приложения заданы
+  // RESET_USER (имя) и RESET_PASSWORD (новый пароль).
+  // После входа эти две переменные нужно УДАЛИТЬ.
+  // ============================================================
+  if (process.env.RESET_USER && process.env.RESET_PASSWORD) {
+    if (process.env.RESET_PASSWORD.length < 10) {
+      console.log("RESET_PASSWORD короче 10 символов, сброс пропущен");
+    } else {
+      const newHash = await bcrypt.hash(process.env.RESET_PASSWORD, 12);
+
+      const reset = await pool.query(
+        "UPDATE channel_users SET password_hash = $1 WHERE username = $2",
+        [
+          newHash,
+          process.env.RESET_USER.trim().toLocaleLowerCase("ru-RU")
+        ]
+      );
+
+      console.log("Password reset, rows updated:", reset.rowCount);
+    }
+  }
+
   console.log("Database initialized successfully");
 }
 
