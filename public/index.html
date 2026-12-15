@@ -8,21 +8,22 @@
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--ink);color:var(--text)}
 body{font-family:Georgia,'Times New Roman',serif;background-image:linear-gradient(180deg,rgba(5,6,13,.63),rgba(5,6,13,.08) 28%,rgba(5,6,13,.18) 58%,rgba(5,6,13,.9) 100%),url("bg.png");background-size:cover;background-position:center top;background-attachment:fixed}
 button,input,textarea{font:inherit}button{cursor:pointer}
-main{width:min(100%,700px);min-height:100svh;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+main{width:min(100%,700px);height:100svh;min-height:600px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 header{text-align:center;text-shadow:0 2px 15px #000}h1{font-size:clamp(23px,6vw,36px);font-weight:500;letter-spacing:.04em;color:#ffd0aa;margin:5px 0 8px}
 .status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,193,145,.32);background:rgba(8,9,17,.7);border-radius:999px;padding:7px 13px;color:#eed1c2;font:11px system-ui,sans-serif;letter-spacing:.07em}
 .dot{width:7px;height:7px;border-radius:50%;background:#ffc08d;box-shadow:0 0 10px #ff9b56;animation:pulse 1.8s infinite}@keyframes pulse{50%{opacity:.35}}
-.stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:320px;padding:clamp(70px,22vh,185px) 2px 20px}
-.message{width:min(100%,530px);display:none;padding:20px 19px;border:1px solid rgba(255,191,148,.65);border-radius:22px;background:linear-gradient(135deg,rgba(13,10,17,.94),rgba(16,12,27,.91));box-shadow:0 0 32px rgba(255,155,94,.17);text-align:center;backdrop-filter:blur(8px);animation:rise .35s ease}
-.message.show{display:block}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.kind{font:10px system-ui,sans-serif;letter-spacing:.2em;color:#d5b3ff;margin-bottom:11px}.msgtext{font-size:clamp(18px,4.7vw,23px);line-height:1.48}
-.actions{display:flex;justify-content:center;gap:9px;margin-top:15px}.mini{border:1px solid rgba(255,190,145,.35);background:#1e141d;color:#f9d9c3;border-radius:999px;padding:8px 14px;font:12px system-ui,sans-serif}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:clamp(40px,13vh,130px) 2px 16px}
+.message{width:min(100%,530px);max-height:100%;display:none;padding:20px 19px;border:1px solid rgba(255,191,148,.65);border-radius:22px;background:linear-gradient(135deg,rgba(13,10,17,.94),rgba(16,12,27,.91));box-shadow:0 0 32px rgba(255,155,94,.17);text-align:center;backdrop-filter:blur(8px);animation:rise .35s ease}
+.message.show{display:flex;flex-direction:column}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.kind{font:10px system-ui,sans-serif;letter-spacing:.2em;color:#d5b3ff;margin-bottom:11px;flex-shrink:0}.msgtext{font-size:clamp(18px,4.7vw,23px);line-height:1.48;overflow-y:auto;min-height:0}
+.actions{display:flex;justify-content:center;gap:9px;margin-top:15px;flex-shrink:0}.mini{border:1px solid rgba(255,190,145,.35);background:#1e141d;color:#f9d9c3;border-radius:999px;padding:8px 14px;font:12px system-ui,sans-serif}
 .controls{margin-top:auto}.primary,.secondary,.outline{color:#ffe4d0;border:1px solid rgba(255,184,132,.72);background:linear-gradient(105deg,rgba(34,18,18,.95),rgba(20,15,34,.95));box-shadow:0 0 22px rgba(255,153,92,.14);transition:transform .16s}
 .primary:active,.secondary:active,.outline:active{transform:scale(.985)}
 .primary{display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,480px);margin:0 auto 10px;padding:14px 17px;border-radius:999px;font-size:clamp(19px,5vw,24px)}
 .primary .glyph{font:25px system-ui,sans-serif;color:var(--gold)}.primary small{display:block;color:#d8b8a8;font-size:12px;margin-top:3px;letter-spacing:.08em}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.secondary{min-height:68px;padding:10px 5px;border-radius:17px;font-size:14px;line-height:1.25}.ico{display:block;font-size:20px;margin-bottom:4px;color:#ffc18d}
 .reply-context{font:11px/1.4 system-ui,sans-serif;color:#c5a9d8;border-left:2px solid #b89aff;padding:5px 8px;margin-bottom:9px;overflow-wrap:anywhere}.hint{text-align:center;margin:0 0 9px;padding:0 6px;font:12px/1.5 system-ui,sans-serif;color:#f0d3c0;text-shadow:0 2px 10px #000}.hint:empty{display:none}.footer{text-align:center;margin:15px auto 0;padding:0 3px;color:#f0c4a8;font-size:14px;letter-spacing:.025em;text-shadow:0 2px 12px #000;white-space:normal;max-width:100%}
+.account{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px;font:11px system-ui,sans-serif;color:#9d8a93}.account button{background:none;border:0;color:#cdaa98;text-decoration:underline;padding:8px 6px;font:inherit}.showpw{display:flex;align-items:center;justify-content:center;gap:7px;margin:-2px 0 12px;font:12px system-ui,sans-serif;color:#c7b5c3}.showpw input{width:auto;margin:0}
 .board-btn{display:block;margin:13px auto 0;padding:10px 18px;border:1px solid rgba(207,169,255,.55);border-radius:999px;background:rgba(13,10,23,.84);color:#e8d2ff;font-size:14px}
 .screen{position:fixed;inset:0;z-index:5;display:none;background:rgba(4,5,12,.82);backdrop-filter:blur(9px);padding:calc(14px + env(safe-area-inset-top)) 13px calc(14px + env(safe-area-inset-bottom));overflow:auto}
 .screen.open{display:block}.panel{width:min(100%,610px);min-height:100%;margin:auto;border:1px solid rgba(255,190,145,.48);border-radius:22px;background:linear-gradient(150deg,rgba(22,17,26,.98),rgba(9,13,23,.98));padding:18px 15px 20px;box-shadow:0 0 35px rgba(255,155,94,.14)}
@@ -50,7 +51,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .authhint{font:10px/1.45 system-ui,sans-serif;color:#a99aa9;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#17121c;border:1px solid #b98c71;border-radius:999px;padding:10px 16px;color:#ffe4d0;font:12px system-ui,sans-serif;display:none;max-width:90%;text-align:center}
 @media(max-width:370px){main{padding-left:11px;padding-right:11px}.secondary{font-size:12px}.footer{font-size:12px}}
-@media(max-height:700px){.stage{padding-top:clamp(60px,14vh,110px);min-height:230px}.primary{padding:11px}.secondary{min-height:59px}}
+@media(max-height:700px){.stage{padding-top:clamp(28px,8vh,70px)}.primary{padding:11px}.secondary{min-height:59px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -66,6 +67,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <button class="secondary" data-kind="magic"><span class="ico">☾</span><span id="lblMagic">Поймать<br>искорку</span></button>
 </div>
 <div class="footer" id="footerText">♥ &nbsp; Канал открыт. Только для нас.</div>
+<div class="account"><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
 </section>
 </main>
 
@@ -95,6 +97,17 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
   <div class="authhint" id="authHint">Доступ закрыт. Регистрация доступна только по коду приглашения.</div>
  </div>
 </div>
+<div class="auth" id="pwAuth" style="display:none">
+ <div class="authbox">
+  <h2 id="pwTitle">Новый пароль</h2>
+  <p id="pwDesc">Придумай новый пароль (не короче 10 символов). Для подтверждения нужен код приглашения.</p>
+  <input id="pwNew" type="password" autocomplete="new-password" maxlength="128" placeholder="Новый пароль">
+  <label class="showpw"><input type="checkbox" id="pwShow"><span>показать пароль</span></label>
+  <input id="pwCode" type="password" autocomplete="off" maxlength="100" placeholder="Код приглашения">
+  <button id="pwSave" type="button">Сохранить пароль</button>
+  <button id="pwCancel" type="button" style="margin-top:9px;background:transparent;border-color:rgba(255,190,145,.25)">Отмена</button>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 <script src="texts.js"></script>
 <script>
@@ -121,6 +134,8 @@ function applyTexts(){
   if(T.loginName!==undefined)$("loginName").placeholder=T.loginName;
   if(T.loginPassword!==undefined)$("loginPassword").placeholder=T.loginPassword;
   if(T.inviteCode!==undefined)$("inviteCode").placeholder=T.inviteCode;
+  set("logoutBtn","logoutButton");set("changePwBtn","changePasswordButton");
+  set("pwTitle","pwTitle");set("pwDesc","pwDesc");
 }
 applyTexts();
 async function api(path,options={}){
@@ -148,7 +163,7 @@ function setAuthMode(mode){
 $("authSwitch").onclick=()=>setAuthMode(authMode==="login"?"register":"login");
 setAuthMode("login");
 async function loginOrRegister(){
- const username=$("loginName").value.trim(),password=$("loginPassword").value;
+ const username=$("loginName").value.trim(),password=$("loginPassword").value.trim();
  if(!username||!password){toast("Заполни имя и пароль");return}
  try{
   const path=authMode==="register"?"/auth/register":"/auth/login";
@@ -211,5 +226,21 @@ async function heartbeat(){try{await api("/presence/heartbeat",{method:"POST",bo
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);heartbeat();presenceTimer=setInterval(async()=>{await heartbeat();await refreshPresence()},25000)}
 document.addEventListener("visibilitychange",()=>{if(currentUser&&!document.hidden)refreshPresence()});
 window.addEventListener("beforeunload",()=>{if(presenceTimer)clearInterval(presenceTimer)});
+$("logoutBtn").onclick=async()=>{
+ try{await api("/auth/logout",{method:"POST",body:"{}"})}catch(_){}
+ location.reload();
+};
+$("changePwBtn").onclick=()=>{$("pwNew").value="";$("pwCode").value="";$("pwShow").checked=false;$("pwNew").type="password";$("pwAuth").style.display="flex"};
+$("pwCancel").onclick=()=>{$("pwAuth").style.display="none"};
+$("pwShow").onchange=()=>{$("pwNew").type=$("pwShow").checked?"text":"password"};
+$("pwSave").onclick=async()=>{
+ const newPassword=$("pwNew").value.trim(),inviteCode=$("pwCode").value;
+ if(!newPassword||!inviteCode){toast("Заполни оба поля");return}
+ try{
+  await api("/auth/change-password",{method:"POST",body:JSON.stringify({newPassword,inviteCode})});
+  $("pwAuth").style.display="none";
+  toast(t("pwSaved","Пароль изменён ✨"));
+ }catch(error){toast(error.message)}
+};
 refreshSession();
 </script></body></html>
