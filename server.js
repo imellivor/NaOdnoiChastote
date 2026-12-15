@@ -155,7 +155,7 @@ async function initDb() {
   // После входа эти две переменные нужно УДАЛИТЬ.
   // ============================================================
   console.log(
-    "VERSION reset-v2 | RESET_USER задан:", Boolean(process.env.RESET_USER),
+    "VERSION reset-v3 | RESET_USER задан:", Boolean(process.env.RESET_USER),
     "| RESET_PASSWORD задан:", Boolean(process.env.RESET_PASSWORD),
     "| длина пароля:", (process.env.RESET_PASSWORD || "").length
   );
@@ -454,6 +454,50 @@ app.post("/api/auth/logout", requireAuth, (req, res) => {
     });
   });
 });
+
+// ==========================================
+// 12.1. СМЕНА ПАРОЛЯ (для вошедшей участницы)
+// ==========================================
+// Нужен действующий вход на сайте и код приглашения как подтверждение.
+
+app.post(
+  "/api/auth/change-password",
+  authLimiter,
+  requireAuth,
+  async (req, res) => {
+    const { newPassword, inviteCode } = req.body || {};
+
+    if (
+      typeof inviteCode !== "string" ||
+      inviteCode !== process.env.INVITE_CODE
+    ) {
+      return res.status(403).json({
+        error: "Неверный код приглашения."
+      });
+    }
+
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < 10 ||
+      newPassword.length > 128
+    ) {
+      return res.status(400).json({
+        error: "Пароль должен содержать от 10 до 128 символов."
+      });
+    }
+
+    const hash = await bcrypt.hash(newPassword, 12);
+
+    await pool.query(
+      "UPDATE channel_users SET password_hash = $1 WHERE id = $2",
+      [hash, req.session.user.id]
+    );
+
+    res.json({
+      ok: true
+    });
+  }
+);
 
 // ==========================================
 // 13. ПОЛУЧЕНИЕ ПОСЛАНИЙ
