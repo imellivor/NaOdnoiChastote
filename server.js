@@ -154,6 +154,12 @@ async function initDb() {
   // RESET_USER (имя) и RESET_PASSWORD (новый пароль).
   // После входа эти две переменные нужно УДАЛИТЬ.
   // ============================================================
+  console.log(
+    "VERSION reset-v2 | RESET_USER задан:", Boolean(process.env.RESET_USER),
+    "| RESET_PASSWORD задан:", Boolean(process.env.RESET_PASSWORD),
+    "| длина пароля:", (process.env.RESET_PASSWORD || "").length
+  );
+
   if (process.env.RESET_USER && process.env.RESET_PASSWORD) {
     if (process.env.RESET_PASSWORD.length < 10) {
       console.log("RESET_PASSWORD короче 10 символов, сброс пропущен");
