@@ -336,13 +336,22 @@ function setPulseMode(mode){
  else window.addEventListener("resize",resize);
  resize();
 
- // Плавные маленькие P/T-волны и более выразительный, но скруглённый QRS-комплекс.
- function signal(x){
+ // Один мягкий ритм для одной участницы; при соединении — двойной общий пульс.
+ function signal(x, mode){
   const u=x/w;
   const g=(c,spread,amp)=>amp*Math.exp(-Math.pow((u-c)/spread,2));
-  return base - g(.405,.020,2.1) + g(.455,.010,2.4)
-    - g(.486,.006,3.8) + g(.515,.008,11.2)
-    - g(.545,.010,5.2) + g(.585,.026,2.8);
+  function beat(c,scale){
+   return -g(c-.085,.020,1.8*scale)
+     +g(c-.035,.010,2.0*scale)
+     -g(c-.010,.006,3.0*scale)
+     +g(c+.018,.008,9.0*scale)
+     -g(c+.048,.011,4.0*scale)
+     +g(c+.090,.026,2.3*scale);
+  }
+  if(mode==="together"){
+   return base + beat(.455,1) + beat(.585,.62);
+  }
+  return base + beat(.515,1);
  }
  function frame(now){
   if(!last)last=now;
@@ -357,7 +366,7 @@ function setPulseMode(mode){
   ctx.clearRect(0,0,w,h);
   // Тихая опорная линия.
   ctx.beginPath();ctx.moveTo(0,base);ctx.lineTo(w,base);
-  ctx.strokeStyle="rgba(255,192,141,.16)";ctx.lineWidth=1;ctx.stroke();
+  ctx.strokeStyle="rgba(255,192,141,.12)";ctx.lineWidth=.65;ctx.stroke();
 
   const head=Math.min(progress,w);
   if(head>1){
@@ -365,21 +374,23 @@ function setPulseMode(mode){
    ctx.globalAlpha=fade;
    ctx.beginPath();
    for(let x=0;x<=head;x+=1.2){
-    const y=signal(x);
+    const y=signal(x,mode);
     if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
    }
-   ctx.lineTo(head,signal(head));
+   ctx.lineTo(head,signal(head,mode));
    ctx.lineCap="round";ctx.lineJoin="round";
-   ctx.strokeStyle=mode==="meeting"?"#ffd6b0":"#ffc08d";
-   ctx.lineWidth=1.65;
-   ctx.shadowColor=mode==="meeting"?"rgba(255,190,135,.95)":"rgba(255,174,112,.78)";
-   ctx.shadowBlur=mode==="meeting"?8:5;
+   ctx.strokeStyle=mode==="meeting"?"#ffe0c4":mode==="together"?"#d9c0f2":"#e9bd91";
+   ctx.lineWidth=1.05;
+   ctx.shadowColor=mode==="meeting"?"rgba(255,205,166,.78)":mode==="together"?"rgba(205,174,238,.62)":"rgba(255,190,140,.55)";
+   ctx.shadowBlur=mode==="meeting"?5:mode==="together"?3.5:2.8;
    ctx.stroke();
 
    // Светящаяся точка — именно она прокладывает линию.
-   const hy=signal(head);
-   ctx.beginPath();ctx.arc(head,hy,2.1,0,Math.PI*2);
-   ctx.fillStyle="#fff0d9";ctx.shadowColor="#ffc08d";ctx.shadowBlur=10;ctx.fill();
+   const hy=signal(head,mode);
+   ctx.beginPath();ctx.arc(head,hy,1.45,0,Math.PI*2);
+   ctx.fillStyle=mode==="together"?"#f0e5ff":"#fff0d9";
+   ctx.shadowColor=mode==="together"?"#d9c0f2":"#ffc08d";
+   ctx.shadowBlur=mode==="meeting"?6:4;ctx.fill();
    ctx.restore();
   }
   requestAnimationFrame(frame);
