@@ -260,7 +260,7 @@ async function renderPosts(){
  try{
   const {posts}=await api("/posts");
   if(!posts.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=t("boardEmpty","На дереве пока нет записей. Оставьте первый след — пусть с него начнётся ваша история.");frag.append(empty);root.replaceChildren(frag);return 0}
-  posts.forEach(p=>{
+  [...posts].sort((a,b)=>b.id-a.id).forEach(p=>{
    const card=document.createElement("article");card.className="post"+(p.authorId===currentUser.id?"":" her");
    const meta=document.createElement("div");meta.className="post-meta";
    const who=document.createElement("span");who.textContent=(p.authorId===currentUser.id?t("postMine","ТВОЙ СЛЕД · "):t("postTheirs","СЛЕД · "))+p.authorName;
