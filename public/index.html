@@ -14,15 +14,13 @@ main{position:relative;z-index:1}
 header{text-align:center;text-shadow:0 2px 15px #000}h1{font-size:clamp(23px,6vw,36px);font-weight:500;letter-spacing:.04em;color:#ffd0aa;margin:5px 0 8px}
 .status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,193,145,.32);background:rgba(8,9,17,.7);border-radius:999px;padding:7px 13px;color:#eed1c2;font:11px system-ui,sans-serif;letter-spacing:.07em}
 .dot{width:7px;height:7px;border-radius:50%;background:#ffc08d;box-shadow:0 0 10px #ff9b56;animation:pulse 1.8s infinite}@keyframes pulse{50%{opacity:.35}}
-.pulse-line{width:min(190px,52vw);height:25px;margin:7px auto 0;opacity:.88;overflow:visible;pointer-events:none}
-.pulse-line svg{display:block;width:100%;height:100%;overflow:visible}
-.pulse-line path{fill:none;stroke:#ffc08d;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(255,174,112,.72));transform-box:fill-box;transform-origin:center;}
-.pulse-line.pulse-solo path{animation:lineSolo 2.8s ease-in-out infinite}
-.pulse-line.pulse-meeting path{animation:lineMeeting .58s ease-in-out infinite;stroke:#ffd3a6;filter:drop-shadow(0 0 5px rgba(255,174,112,.95))}
-.pulse-line.pulse-together path{animation:lineTogether 1.75s ease-in-out infinite}
-@keyframes lineSolo{0%,100%{opacity:.42;filter:drop-shadow(0 0 2px rgba(255,174,112,.35))}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(255,174,112,.9))}}
-@keyframes lineMeeting{0%,100%{opacity:.58;filter:drop-shadow(0 0 2px rgba(255,174,112,.5))}50%{opacity:1;filter:drop-shadow(0 0 8px rgba(255,190,135,1))}}
-@keyframes lineTogether{0%,100%{opacity:.52;filter:drop-shadow(0 0 2px rgba(255,174,112,.4))}50%{opacity:.98;filter:drop-shadow(0 0 6px rgba(255,174,112,.85))}}
+.pulse-line{width:min(190px,52vw);height:25px;margin:7px auto 0;opacity:.92;overflow:hidden;pointer-events:none}
+.pulse-line svg{display:block;width:100%;height:100%;overflow:hidden}
+.pulse-track{fill:none;stroke:rgba(255,192,141,.2);stroke-width:1;stroke-linecap:round}
+.pulse-wave{fill:none;stroke:#ffc08d;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(255,174,112,.72));animation:waveTravel 5s linear infinite}
+.pulse-line.pulse-meeting .pulse-wave{stroke:#ffd3a6;filter:drop-shadow(0 0 6px rgba(255,174,112,.98));animation-duration:1.15s}
+.pulse-line.pulse-together .pulse-wave{animation-duration:3.2s;filter:drop-shadow(0 0 4px rgba(255,174,112,.82))}
+@keyframes waveTravel{from{transform:translateX(0)}to{transform:translateX(-160px)}}
 .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:clamp(20px,4vh,50px) 2px 14px}
 .message{width:min(100%,530px);max-height:100%;display:none;padding:20px 19px;border:1px solid rgba(255,191,148,.65);border-radius:22px;background:linear-gradient(135deg,rgba(13,10,17,.94),rgba(16,12,27,.91));box-shadow:0 0 32px rgba(255,155,94,.17);text-align:center;backdrop-filter:blur(8px);animation:rise .35s ease}
 .message.show{display:flex;flex-direction:column}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -86,7 +84,10 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <header><h1 id="ttl">Тайный канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Тайное пространство · 2 участницы</span></div>
 <div class="pulse-line pulse-solo" id="pulseLine" aria-hidden="true">
 <svg viewBox="0 0 320 34" preserveAspectRatio="none" focusable="false">
-<path d="M0 17 H76 L84 17 L91 11 L98 23 L105 4 L113 30 L121 17 H199 L207 17 L214 11 L221 23 L228 4 L236 30 L244 17 H320"/>
+<path class="pulse-track" d="M0 17 H320"/>
+<g class="pulse-wave">
+<path d="M0 17 H48 L56 17 L64 11 L72 23 L80 4 L88 30 L96 17 H160 M160 17 H208 L216 17 L224 11 L232 23 L240 4 L248 30 L256 17 H320"/>
+</g>
 </svg>
 </div></header>
 <section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание ↻</button><button class="mini" id="hide">Свернуть</button></div></article></section>
