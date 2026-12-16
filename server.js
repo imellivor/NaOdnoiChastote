@@ -500,6 +500,65 @@ app.post(
 );
 
 // ==========================================
+// 12.2. УДАЛЕНИЕ СВОЕГО АККАУНТА
+// ==========================================
+// Нужны: действующий вход, имя аккаунта для подтверждения и код приглашения.
+// Послания этого аккаунта на дереве тоже удаляются (ON DELETE CASCADE).
+
+app.post(
+  "/api/auth/delete-account",
+  authLimiter,
+  requireAuth,
+  async (req, res) => {
+    const { confirmName, inviteCode } = req.body || {};
+
+    if (
+      typeof inviteCode !== "string" ||
+      inviteCode !== process.env.INVITE_CODE
+    ) {
+      return res.status(403).json({
+        error: "Неверный код приглашения."
+      });
+    }
+
+    const found = await pool.query(
+      "SELECT display_name FROM channel_users WHERE id = $1",
+      [req.session.user.id]
+    );
+
+    const row = found.rows[0];
+
+    if (
+      !row ||
+      typeof confirmName !== "string" ||
+      confirmName.trim().toLocaleLowerCase("ru-RU") !==
+        row.display_name.toLocaleLowerCase("ru-RU")
+    ) {
+      return res.status(400).json({
+        error: "Имя не совпадает с именем этого аккаунта."
+      });
+    }
+
+    await pool.query("DELETE FROM channel_users WHERE id = $1", [
+      req.session.user.id
+    ]);
+
+    req.session.destroy(() => {
+      res.clearCookie("channel.sid", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/"
+      });
+
+      res.json({
+        ok: true
+      });
+    });
+  }
+);
+
+// ==========================================
 // 13. ПОЛУЧЕНИЕ ПОСЛАНИЙ
 // ==========================================
 
