@@ -5,6 +5,7 @@ import pg from "pg";
 import bcrypt from "bcryptjs";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -113,6 +114,72 @@ app.use(
 // 5. ИНИЦИАЛИЗАЦИЯ БАЗЫ ДАННЫХ
 // ==========================================
 
+const PHRASE_KINDS = ["warm", "play", "magic"];
+
+// Один раз переносит стартовые фразы из seed-phrases.json в базу.
+// Автор стартовых фраз — самая первая зарегистрированная участница.
+async function seedPhrasesIfNeeded() {
+  const done = await pool.query(
+    "SELECT 1 FROM channel_meta WHERE key = 'phrases_seeded'"
+  );
+
+  if (done.rowCount > 0) {
+    return;
+  }
+
+  const owner = await pool.query(
+    "SELECT id FROM channel_users ORDER BY id LIMIT 1"
+  );
+
+  if (!owner.rows[0]) {
+    return;
+  }
+
+  let seed;
+
+  try {
+    seed = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "seed-phrases.json"), "utf8")
+    );
+  } catch (error) {
+    console.log("seed-phrases.json не найден или повреждён, перенос пропущен");
+    return;
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    let total = 0;
+
+    for (const kind of PHRASE_KINDS) {
+      for (const body of seed[kind] || []) {
+        if (typeof body === "string" && body.trim()) {
+          await client.query(
+            "INSERT INTO channel_phrases (author_id, kind, body) VALUES ($1, $2, $3)",
+            [owner.rows[0].id, kind, body.trim().slice(0, 600)]
+          );
+          total += 1;
+        }
+      }
+    }
+
+    await client.query(
+      "INSERT INTO channel_meta (key, value) VALUES ('phrases_seeded', 'yes') ON CONFLICT (key) DO NOTHING"
+    );
+
+    await client.query("COMMIT");
+
+    console.log("Стартовые фразы перенесены в базу:", total);
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    console.error("Seed phrases error:", error);
+  } finally {
+    client.release();
+  }
+}
+
 async function initDb() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS channel_users (
@@ -147,6 +214,54 @@ async function initDb() {
     CREATE INDEX IF NOT EXISTS channel_posts_author_idx
     ON channel_posts(author_id)
   `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS channel_phrases (
+      id BIGSERIAL PRIMARY KEY,
+      author_id BIGINT NOT NULL
+        REFERENCES channel_users(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL
+        CHECK (kind IN ('warm', 'play', 'magic')),
+      body TEXT NOT NULL
+        CHECK (char_length(body) BETWEEN 1 AND 600),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS channel_phrases_kind_idx
+    ON channel_phrases(kind, author_id)
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS channel_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    )
+  `);
+
+  await pool.query(
+    "ALTER TABLE channel_users ADD COLUMN IF NOT EXISTS tree_seen_id BIGINT"
+  );
+
+  // Один раз при обновлении: всё, что уже есть на дереве, считаем прочитанным.
+  const seenInit = await pool.query(
+    "SELECT 1 FROM channel_meta WHERE key = 'tree_seen_init'"
+  );
+
+  if (seenInit.rowCount === 0) {
+    await pool.query(
+      `UPDATE channel_users
+       SET tree_seen_id = COALESCE((SELECT MAX(id) FROM channel_posts), 0)`
+    );
+
+    await pool.query(
+      `INSERT INTO channel_meta (key, value) VALUES ('tree_seen_init', 'yes')
+       ON CONFLICT (key) DO NOTHING`
+    );
+  }
+
+  await seedPhrasesIfNeeded();
 
   // ============================================================
   // ВРЕМЕННО: СБРОС ПАРОЛЯ.
@@ -332,6 +447,10 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
 
     await client.query("COMMIT");
     transactionOpen = false;
+
+    await seedPhrasesIfNeeded().catch((seedError) => {
+      console.error("Seed after register error:", seedError);
+    });
 
     const user = safeUser(result.rows[0]);
 
@@ -559,6 +678,137 @@ app.post(
 );
 
 // ==========================================
+// 12.3. ФРАЗЫ ДЛЯ КНОПОК «ПОЙМАТЬ …»
+// ==========================================
+// Каждая участница пишет свои фразы. Кнопки показывают фразы другой.
+
+// Случайная фраза другой участницы.
+app.get("/api/phrases/random", requireAuth, async (req, res) => {
+  const kind = String(req.query.kind || "");
+
+  if (!PHRASE_KINDS.includes(kind)) {
+    return res.status(400).json({
+      error: "Неизвестный вид послания."
+    });
+  }
+
+  const userId = req.session.user.id;
+  const exclude = Number(req.query.exclude);
+  const hasExclude = Number.isSafeInteger(exclude) && exclude > 0;
+
+  let result = await pool.query(
+    `SELECT id, body FROM channel_phrases
+     WHERE author_id <> $1 AND kind = $2
+       AND ($3::bigint IS NULL OR id <> $3::bigint)
+     ORDER BY random() LIMIT 1`,
+    [userId, kind, hasExclude ? exclude : null]
+  );
+
+  // Если кроме только что показанной фразы других нет — показываем её же.
+  if (!result.rows[0] && hasExclude) {
+    result = await pool.query(
+      `SELECT id, body FROM channel_phrases
+       WHERE author_id <> $1 AND kind = $2
+       ORDER BY random() LIMIT 1`,
+      [userId, kind]
+    );
+  }
+
+  const row = result.rows[0];
+
+  res.json({
+    phrase: row ? { id: Number(row.id), text: row.body } : null
+  });
+});
+
+// Мои фразы (то, что я написала для другой).
+app.get("/api/phrases/mine", requireAuth, async (req, res) => {
+  const result = await pool.query(
+    `SELECT id, kind, body FROM channel_phrases
+     WHERE author_id = $1
+     ORDER BY id DESC`,
+    [req.session.user.id]
+  );
+
+  res.json({
+    phrases: result.rows.map((row) => ({
+      id: Number(row.id),
+      kind: row.kind,
+      text: row.body
+    }))
+  });
+});
+
+// Добавить фразу.
+app.post("/api/phrases", requireAuth, async (req, res) => {
+  const { kind, text } = req.body || {};
+
+  if (!PHRASE_KINDS.includes(kind)) {
+    return res.status(400).json({
+      error: "Неизвестный вид послания."
+    });
+  }
+
+  if (
+    typeof text !== "string" ||
+    !text.trim() ||
+    text.trim().length > 600
+  ) {
+    return res.status(400).json({
+      error: "Послание должно быть от 1 до 600 символов."
+    });
+  }
+
+  const count = await pool.query(
+    "SELECT COUNT(*)::int AS n FROM channel_phrases WHERE author_id = $1",
+    [req.session.user.id]
+  );
+
+  if (count.rows[0].n >= 500) {
+    return res.status(403).json({
+      error: "Слишком много посланий. Удали старые, чтобы добавить новые."
+    });
+  }
+
+  const result = await pool.query(
+    `INSERT INTO channel_phrases (author_id, kind, body)
+     VALUES ($1, $2, $3)
+     RETURNING id`,
+    [req.session.user.id, kind, text.trim()]
+  );
+
+  res.status(201).json({
+    id: Number(result.rows[0].id)
+  });
+});
+
+// Удалить свою фразу.
+app.delete("/api/phrases/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "Некорректный номер послания."
+    });
+  }
+
+  const result = await pool.query(
+    "DELETE FROM channel_phrases WHERE id = $1 AND author_id = $2",
+    [id, req.session.user.id]
+  );
+
+  if (result.rowCount === 0) {
+    return res.status(404).json({
+      error: "Послание не найдено."
+    });
+  }
+
+  res.json({
+    ok: true
+  });
+});
+
+// ==========================================
 // 13. ПОЛУЧЕНИЕ ПОСЛАНИЙ
 // ==========================================
 
@@ -648,6 +898,31 @@ app.post("/api/posts", requireAuth, async (req, res) => {
   }
 });
 
+// Отметить, что записи на дереве прочитаны до номера upTo.
+app.post("/api/posts/seen", requireAuth, async (req, res) => {
+  const upTo = Number(req.body?.upTo);
+
+  if (!Number.isSafeInteger(upTo) || upTo < 0) {
+    return res.status(400).json({
+      error: "Некорректный номер записи."
+    });
+  }
+
+  await pool.query(
+    `UPDATE channel_users
+     SET tree_seen_id = GREATEST(
+       COALESCE(tree_seen_id, 0),
+       LEAST($2::bigint, (SELECT COALESCE(MAX(id), 0) FROM channel_posts))
+     )
+     WHERE id = $1`,
+    [req.session.user.id, upTo]
+  );
+
+  res.json({
+    ok: true
+  });
+});
+
 // ==========================================
 // 15. ОБНОВЛЕНИЕ ПРИСУТСТВИЯ
 // ==========================================
@@ -667,7 +942,17 @@ app.post("/api/presence/heartbeat", requireAuth, async (req, res) => {
 // 16. ПОЛУЧЕНИЕ СТАТУСА ПРИСУТСТВИЯ
 // ==========================================
 
-app.get("/api/presence", requireAuth, async (_req, res) => {
+app.get("/api/presence", requireAuth, async (req, res) => {
+  const unread = await pool.query(
+    `SELECT COUNT(*)::int AS n
+     FROM channel_posts p
+     WHERE p.author_id <> $1
+       AND p.id > COALESCE(
+         (SELECT tree_seen_id FROM channel_users WHERE id = $1), 0
+       )`,
+    [req.session.user.id]
+  );
+
   const result = await pool.query(`
     SELECT
       id,
@@ -681,6 +966,7 @@ app.get("/api/presence", requireAuth, async (_req, res) => {
   `);
 
   res.json({
+    unreadPosts: unread.rows[0].n,
     users: result.rows.map((row) => ({
       id: Number(row.id),
       displayName: row.display_name,
