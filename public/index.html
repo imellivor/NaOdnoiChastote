@@ -9,6 +9,8 @@
 body{font-family:Georgia,'Times New Roman',serif;background-image:linear-gradient(180deg,rgba(5,6,13,.63),rgba(5,6,13,.08) 28%,rgba(5,6,13,.18) 58%,rgba(5,6,13,.9) 100%),url("bg.png");background-size:cover;background-position:center top;background-attachment:fixed}
 button,input,textarea{font:inherit}button{cursor:pointer}
 main{width:min(100%,700px);height:100svh;min-height:600px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+main{position:relative;z-index:1}
+#embers{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 header{text-align:center;text-shadow:0 2px 15px #000}h1{font-size:clamp(23px,6vw,36px);font-weight:500;letter-spacing:.04em;color:#ffd0aa;margin:5px 0 8px}
 .status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,193,145,.32);background:rgba(8,9,17,.7);border-radius:999px;padding:7px 13px;color:#eed1c2;font:11px system-ui,sans-serif;letter-spacing:.07em}
 .dot{width:7px;height:7px;border-radius:50%;background:#ffc08d;box-shadow:0 0 10px #ff9b56;animation:pulse 1.8s infinite}@keyframes pulse{50%{opacity:.35}}
@@ -70,6 +72,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
+<canvas id="embers" aria-hidden="true"></canvas>
 <main id="home">
 <header><h1 id="ttl">Тайный канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Тайное пространство · 2 участницы</span></div></header>
 <section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание ↻</button><button class="mini" id="hide">Свернуть</button></div></article></section>
@@ -346,5 +349,103 @@ $("delBtn").onclick=async()=>{
   location.reload();
  }catch(error){toast(error.message)}
 };
+// ---------- Волшебные искорки ----------
+(function startEmbers() {
+  const canvas = document.getElementById("embers");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  let width = 0;
+  let height = 0;
+  let particles = [];
+  let animationId = null;
+
+  const colors = [
+    [255, 174, 103], // золотистые
+    [255, 205, 145], // тёплые светлые
+    [190, 145, 255]  // редкие фиолетовые
+  ];
+
+  function createParticle(randomY = false) {
+    const colorRoll = Math.random();
+    return {
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : height + 10,
+      size: Math.random() * 1.5 + 0.5,
+      speed: Math.random() * 0.5 + 0.18,
+      drift: (Math.random() - 0.5) * 0.3,
+      phase: Math.random() * Math.PI * 2,
+      twinkle: Math.random() * 0.025 + 0.008,
+      color: colors[colorRoll < 0.12 ? 2 : colorRoll < 0.62 ? 0 : 1]
+    };
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const count = width < 600 ? 26 : 42;
+    particles = Array.from({ length: count }, () => createParticle(true));
+  }
+
+  function draw() {
+    if (document.hidden) return;
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.phase += p.twinkle;
+      p.y -= p.speed;
+      p.x += p.drift + Math.sin(p.phase) * 0.22;
+
+      const alpha = 0.2 + (Math.sin(p.phase) + 1) * 0.22;
+      const [r, g, b] = p.color;
+
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+      ctx.shadowColor = `rgba(${r},${g},${b},0.75)`;
+      ctx.shadowBlur = p.size * 4;
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (p.y < -10 || p.x < -20 || p.x > width + 20) {
+        particles[i] = createParticle();
+      }
+    }
+
+    ctx.shadowBlur = 0;
+    animationId = requestAnimationFrame(draw);
+  }
+
+  function pause() {
+    if (animationId !== null) cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+
+  function resume() {
+    pause();
+    if (!document.hidden) draw();
+  }
+
+  resize();
+  resume();
+  window.addEventListener("resize", () => {
+    resize();
+    resume();
+  }, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+    else resume();
+  });
+})();
+
 refreshSession();
 </script></body></html>
