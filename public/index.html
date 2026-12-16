@@ -14,6 +14,15 @@ main{position:relative;z-index:1}
 header{text-align:center;text-shadow:0 2px 15px #000}h1{font-size:clamp(23px,6vw,36px);font-weight:500;letter-spacing:.04em;color:#ffd0aa;margin:5px 0 8px}
 .status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,193,145,.32);background:rgba(8,9,17,.7);border-radius:999px;padding:7px 13px;color:#eed1c2;font:11px system-ui,sans-serif;letter-spacing:.07em}
 .dot{width:7px;height:7px;border-radius:50%;background:#ffc08d;box-shadow:0 0 10px #ff9b56;animation:pulse 1.8s infinite}@keyframes pulse{50%{opacity:.35}}
+.pulse-line{width:min(190px,52vw);height:25px;margin:7px auto 0;opacity:.88;overflow:visible;pointer-events:none}
+.pulse-line svg{display:block;width:100%;height:100%;overflow:visible}
+.pulse-line path{fill:none;stroke:#ffc08d;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(255,174,112,.72));transform-box:fill-box;transform-origin:center;}
+.pulse-line.pulse-solo path{animation:lineSolo 2.8s ease-in-out infinite}
+.pulse-line.pulse-meeting path{animation:lineMeeting .58s ease-in-out infinite;stroke:#ffd3a6;filter:drop-shadow(0 0 5px rgba(255,174,112,.95))}
+.pulse-line.pulse-together path{animation:lineTogether 1.75s ease-in-out infinite}
+@keyframes lineSolo{0%,100%{opacity:.42;filter:drop-shadow(0 0 2px rgba(255,174,112,.35))}50%{opacity:1;filter:drop-shadow(0 0 6px rgba(255,174,112,.9))}}
+@keyframes lineMeeting{0%,100%{opacity:.58;filter:drop-shadow(0 0 2px rgba(255,174,112,.5))}50%{opacity:1;filter:drop-shadow(0 0 8px rgba(255,190,135,1))}}
+@keyframes lineTogether{0%,100%{opacity:.52;filter:drop-shadow(0 0 2px rgba(255,174,112,.4))}50%{opacity:.98;filter:drop-shadow(0 0 6px rgba(255,174,112,.85))}}
 .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:clamp(20px,4vh,50px) 2px 14px}
 .message{width:min(100%,530px);max-height:100%;display:none;padding:20px 19px;border:1px solid rgba(255,191,148,.65);border-radius:22px;background:linear-gradient(135deg,rgba(13,10,17,.94),rgba(16,12,27,.91));box-shadow:0 0 32px rgba(255,155,94,.17);text-align:center;backdrop-filter:blur(8px);animation:rise .35s ease}
 .message.show{display:flex;flex-direction:column}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -74,7 +83,12 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <body>
 <canvas id="embers" aria-hidden="true"></canvas>
 <main id="home">
-<header><h1 id="ttl">Тайный канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Тайное пространство · 2 участницы</span></div></header>
+<header><h1 id="ttl">Тайный канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Тайное пространство · 2 участницы</span></div>
+<div class="pulse-line pulse-solo" id="pulseLine" aria-hidden="true">
+<svg viewBox="0 0 320 34" preserveAspectRatio="none" focusable="false">
+<path d="M0 17 H76 L84 17 L91 11 L98 23 L105 4 L113 30 L121 17 H199 L207 17 L214 11 L221 23 L228 4 L236 30 L244 17 H320"/>
+</svg>
+</div></header>
 <section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание ↻</button><button class="mini" id="hide">Свернуть</button></div></article></section>
 <section class="controls">
 <button class="primary" id="openBoard"><span class="glyph">✧</span><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— оставить или перечитать следы —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
@@ -150,7 +164,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 const T=window.TEXTS||{};
 const t=(key,fallback)=>T[key]!==undefined?T[key]:fallback;
 const titles=T.titles||{random:"ВХОДЯЩЕЕ ПОСЛАНИЕ",warm:"ПОЙМАНО ТЕПЛО",play:"ПОЙМАНА УЛЫБКА",magic:"ПОЙМАНА ИСКОРКА"};
-let currentKind="random",lastIndex=-1,currentUser=null,authMode="login",presenceTimer=null;
+let currentKind="random",lastIndex=-1,currentUser=null,authMode="login",presenceTimer=null,pulseTimer=null,otherIsOnline=false;
 const $=id=>document.getElementById(id);
 function setLines(el,text){el.textContent="";String(text).split("\n").forEach((part,i)=>{if(i)el.append(document.createElement("br"));el.append(part)})}
 function applyTexts(){
@@ -283,8 +297,34 @@ async function refreshPresence(){
   const {users,unreadPosts}=await api("/presence");
   if(boardIsOpen()){if(unreadPosts>0){const maxId=await renderPosts();await markSeen(maxId)}}else setUnread(unreadPosts||0);
   const other=users.find(u=>u.id!==currentUser.id);
-  $("whoStatus").textContent=other&&other.online?t("statusOnline","Вы на одной частоте · {name} онлайн").replace("{name}",other.displayName):t("statusOpen","Канал открыт · {name}").replace("{name}",currentUser.displayName);
+  const isOtherOnline=Boolean(other&&other.online);
+  $("whoStatus").textContent=isOtherOnline?t("statusOnline","Вы на одной частоте · {name} онлайн").replace("{name}",other.displayName):t("statusOpen","Канал открыт · {name}").replace("{name}",currentUser.displayName);
+
+  // Пульс канала: одиночный ритм, короткое волнение при встрече и общий ритм.
+  if(isOtherOnline&&!otherIsOnline){
+   otherIsOnline=true;
+   setPulseMode("meeting");
+   if(pulseTimer)clearTimeout(pulseTimer);
+   pulseTimer=setTimeout(()=>{
+    if(otherIsOnline)setPulseMode("together");
+    pulseTimer=null;
+   },6500);
+  }else if(isOtherOnline){
+   otherIsOnline=true;
+   if(!$("pulseLine").classList.contains("pulse-meeting"))setPulseMode("together");
+  }else{
+   otherIsOnline=false;
+   if(pulseTimer)clearTimeout(pulseTimer);
+   pulseTimer=null;
+   setPulseMode("solo");
+  }
  }catch(_){}
+}
+function setPulseMode(mode){
+ const line=$("pulseLine");
+ if(!line)return;
+ line.classList.remove("pulse-solo","pulse-meeting","pulse-together");
+ line.classList.add("pulse-"+mode);
 }
 async function heartbeat(){try{await api("/presence/heartbeat",{method:"POST",body:"{}"})}catch(_){}}
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);heartbeat();presenceTimer=setInterval(async()=>{await heartbeat();await refreshPresence()},15000)}
