@@ -12,7 +12,7 @@ main{width:min(100%,700px);height:100svh;min-height:600px;margin:auto;padding:ca
 header{text-align:center;text-shadow:0 2px 15px #000}h1{font-size:clamp(23px,6vw,36px);font-weight:500;letter-spacing:.04em;color:#ffd0aa;margin:5px 0 8px}
 .status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,193,145,.32);background:rgba(8,9,17,.7);border-radius:999px;padding:7px 13px;color:#eed1c2;font:11px system-ui,sans-serif;letter-spacing:.07em}
 .dot{width:7px;height:7px;border-radius:50%;background:#ffc08d;box-shadow:0 0 10px #ff9b56;animation:pulse 1.8s infinite}@keyframes pulse{50%{opacity:.35}}
-.stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:clamp(40px,13vh,130px) 2px 16px}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:clamp(20px,4vh,50px) 2px 14px}
 .message{width:min(100%,530px);max-height:100%;display:none;padding:20px 19px;border:1px solid rgba(255,191,148,.65);border-radius:22px;background:linear-gradient(135deg,rgba(13,10,17,.94),rgba(16,12,27,.91));box-shadow:0 0 32px rgba(255,155,94,.17);text-align:center;backdrop-filter:blur(8px);animation:rise .35s ease}
 .message.show{display:flex;flex-direction:column}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .kind{font:10px system-ui,sans-serif;letter-spacing:.2em;color:#d5b3ff;margin-bottom:11px;flex-shrink:0}.msgtext{font-size:clamp(18px,4.7vw,23px);line-height:1.48;overflow-y:auto;min-height:0}
@@ -22,7 +22,7 @@ header{text-align:center;text-shadow:0 2px 15px #000}h1{font-size:clamp(23px,6vw
 .primary{display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,480px);margin:0 auto 10px;padding:14px 17px;border-radius:999px;font-size:clamp(19px,5vw,24px)}
 .primary .glyph{font:25px system-ui,sans-serif;color:var(--gold)}.primary small{display:block;color:#d8b8a8;font-size:12px;margin-top:3px;letter-spacing:.08em}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.secondary{min-height:68px;padding:10px 5px;border-radius:17px;font-size:14px;line-height:1.25}.ico{display:block;font-size:20px;margin-bottom:4px;color:#ffc18d}
-.reply-context{font:11px/1.4 system-ui,sans-serif;color:#c5a9d8;border-left:2px solid #b89aff;padding:5px 8px;margin-bottom:9px;overflow-wrap:anywhere}.hint{text-align:center;margin:0 0 9px;padding:0 6px;font:12px/1.5 system-ui,sans-serif;color:#f0d3c0;text-shadow:0 2px 10px #000}.hint:empty{display:none}.footer{text-align:center;margin:15px auto 0;padding:0 3px;color:#f0c4a8;font-size:14px;letter-spacing:.025em;text-shadow:0 2px 12px #000;white-space:normal;max-width:100%}
+.reply-context{font:11px/1.4 system-ui,sans-serif;color:#c5a9d8;border-left:2px solid #b89aff;padding:5px 8px;margin-bottom:9px;overflow-wrap:anywhere}.hint{text-align:center;margin:12px 0 0;padding:0 6px;font:12px/1.5 system-ui,sans-serif;color:#f0d3c0;text-shadow:0 2px 10px #000}.hint:empty{display:none}.footer{text-align:center;margin:0 auto 9px;padding:0 3px;color:#f0c4a8;font-size:15px;letter-spacing:.06em;text-shadow:0 2px 12px #000;white-space:normal;max-width:100%}
 .account{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px;font:11px system-ui,sans-serif;color:#9d8a93}.account button{background:none;border:0;color:#cdaa98;text-decoration:underline;padding:8px 6px;font:inherit}.showpw{display:flex;align-items:center;justify-content:center;gap:7px;margin:-2px 0 12px;font:12px system-ui,sans-serif;color:#c7b5c3}.showpw input{width:auto;margin:0}
 .board-btn{display:block;margin:13px auto 0;padding:10px 18px;border:1px solid rgba(207,169,255,.55);border-radius:999px;background:rgba(13,10,23,.84);color:#e8d2ff;font-size:14px}
 .screen{position:fixed;inset:0;z-index:5;display:none;background:rgba(4,5,12,.82);backdrop-filter:blur(9px);padding:calc(14px + env(safe-area-inset-top)) 13px calc(14px + env(safe-area-inset-bottom));overflow:auto}
@@ -51,22 +51,21 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .authhint{font:10px/1.45 system-ui,sans-serif;color:#a99aa9;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#17121c;border:1px solid #b98c71;border-radius:999px;padding:10px 16px;color:#ffe4d0;font:12px system-ui,sans-serif;display:none;max-width:90%;text-align:center}
 @media(max-width:370px){main{padding-left:11px;padding-right:11px}.secondary{font-size:12px}.footer{font-size:12px}}
-@media(max-height:700px){.stage{padding-top:clamp(28px,8vh,70px)}.primary{padding:11px}.secondary{min-height:59px}}
+@media(max-height:700px){.stage{padding-top:12px}.primary{padding:11px}.secondary{min-height:59px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <main id="home">
-<header><h1 id="ttl">Закрытый канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Закрытое пространство · 2 участницы</span></div></header>
+<header><h1 id="ttl">Закрытый канал связи</h1><div class="footer" id="footerText">♥ Только для нас двоих ♥</div><div class="status"><i class="dot"></i><span id="whoStatus">Закрытое пространство · 2 участницы</span></div></header>
 <section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание ↻</button><button class="mini" id="hide">Свернуть</button></div></article></section>
 <section class="controls">
 <button class="primary" id="openBoard"><span class="glyph">✧</span><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— оставить или перечитать следы —</small></span></button>
-<div class="hint" id="btnHint"></div>
 <div class="grid">
 <button class="secondary" data-kind="warm"><span class="ico">☼</span><span id="lblWarm">Поймать<br>тепло</span></button>
 <button class="secondary" data-kind="play"><span class="ico">✿</span><span id="lblPlay">Поймать<br>улыбку</span></button>
 <button class="secondary" data-kind="magic"><span class="ico">☾</span><span id="lblMagic">Поймать<br>искорку</span></button>
 </div>
-<div class="footer" id="footerText">♥ &nbsp; Канал открыт. Только для нас.</div>
+<div class="hint" id="btnHint"></div>
 <div class="account"><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
 </section>
 </main>
@@ -145,7 +144,12 @@ async function api(path,options={}){
  return data;
 }
 function toast(message){$("toast").textContent=message;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
-function showMessage(kind){const arr=(samples[kind]&&samples[kind].length)?samples[kind]:["Послания не загрузились. Проверь файл texts.js"];let n=Math.floor(Math.random()*arr.length);if(arr.length>1&&n===lastIndex)n=(n+1)%arr.length;lastIndex=n;currentKind=kind;$("kind").textContent=titles[kind];$("msgtext").textContent=arr[n];$("message").classList.add("show")}
+function fitMessage(){
+ const el=$("msgtext");el.style.fontSize="";
+ let size=parseFloat(getComputedStyle(el).fontSize);
+ while(el.scrollHeight>el.clientHeight+1&&size>14){size-=1;el.style.fontSize=size+"px"}
+}
+function showMessage(kind){const arr=(samples[kind]&&samples[kind].length)?samples[kind]:["Послания не загрузились. Проверь файл texts.js"];let n=Math.floor(Math.random()*arr.length);if(arr.length>1&&n===lastIndex)n=(n+1)%arr.length;lastIndex=n;currentKind=kind;$("kind").textContent=titles[kind];$("msgtext").textContent=arr[n];$("message").classList.add("show");fitMessage()}
 document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>showMessage(b.dataset.kind));
 $("again").onclick=()=>showMessage(currentKind);$("hide").onclick=()=>$("message").classList.remove("show");
 
