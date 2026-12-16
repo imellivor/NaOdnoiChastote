@@ -49,6 +49,8 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .authbox h2{font-size:26px;font-weight:500;color:#ffd0aa;margin:0 0 8px}.authbox p{font:12px/1.5 system-ui,sans-serif;color:#c7b5c3;margin:0 0 17px}
 .authbox input{margin-bottom:10px}.authbox button{width:100%;padding:12px;border-radius:999px;background:linear-gradient(100deg,#75452f,#4c365e);border:1px solid #d5a27e;color:#fff0df}
 .authhint{font:10px/1.45 system-ui,sans-serif;color:#a99aa9;margin-top:12px}
+.auth{overflow-y:auto}.authbox{margin:auto}
+.danger{margin-top:18px;text-align:left}.danger summary{cursor:pointer;list-style:none;text-align:center;font:11px system-ui,sans-serif;color:#a99aa9;text-decoration:underline}.danger summary::-webkit-details-marker{display:none}.danger p{margin:12px 0 10px}.authbox .danger button{background:#3a1b22;border-color:#a8505f}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#17121c;border:1px solid #b98c71;border-radius:999px;padding:10px 16px;color:#ffe4d0;font:12px system-ui,sans-serif;display:none;max-width:90%;text-align:center}
 @media(max-width:370px){main{padding-left:11px;padding-right:11px}.secondary{font-size:12px}.footer{font-size:12px}}
 @media(max-height:700px){.stage{padding-top:12px}.primary{padding:11px}.secondary{min-height:59px}}
@@ -105,6 +107,13 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
   <input id="pwCode" type="password" autocomplete="off" maxlength="100" placeholder="Код приглашения">
   <button id="pwSave" type="button">Сохранить пароль</button>
   <button id="pwCancel" type="button" style="margin-top:9px;background:transparent;border-color:rgba(255,190,145,.25)">Отмена</button>
+  <details class="danger" id="delBox">
+   <summary>Удалить этот аккаунт…</summary>
+   <p>Аккаунт и все его послания на дереве исчезнут навсегда. Чтобы подтвердить, впиши имя этого аккаунта и код приглашения.</p>
+   <input id="delName" autocomplete="off" maxlength="32" placeholder="Имя этого аккаунта">
+   <input id="delCode" type="password" autocomplete="off" maxlength="100" placeholder="Код приглашения">
+   <button id="delBtn" type="button">Удалить навсегда</button>
+  </details>
  </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -234,7 +243,7 @@ $("logoutBtn").onclick=async()=>{
  try{await api("/auth/logout",{method:"POST",body:"{}"})}catch(_){}
  location.reload();
 };
-$("changePwBtn").onclick=()=>{$("pwNew").value="";$("pwCode").value="";$("pwShow").checked=false;$("pwNew").type="password";$("pwAuth").style.display="flex"};
+$("changePwBtn").onclick=()=>{$("delBox").open=false;$("delName").value="";$("delCode").value="";$("pwNew").value="";$("pwCode").value="";$("pwShow").checked=false;$("pwNew").type="password";$("pwAuth").style.display="flex"};
 $("pwCancel").onclick=()=>{$("pwAuth").style.display="none"};
 $("pwShow").onchange=()=>{$("pwNew").type=$("pwShow").checked?"text":"password"};
 $("pwSave").onclick=async()=>{
@@ -244,6 +253,15 @@ $("pwSave").onclick=async()=>{
   await api("/auth/change-password",{method:"POST",body:JSON.stringify({newPassword,inviteCode})});
   $("pwAuth").style.display="none";
   toast(t("pwSaved","Пароль изменён ✨"));
+ }catch(error){toast(error.message)}
+};
+$("delBtn").onclick=async()=>{
+ const confirmName=$("delName").value.trim(),inviteCode=$("delCode").value;
+ if(!confirmName||!inviteCode){toast("Впиши имя и код приглашения");return}
+ if(!confirm("Удалить аккаунт навсегда вместе с его посланиями? Это нельзя отменить."))return;
+ try{
+  await api("/auth/delete-account",{method:"POST",body:JSON.stringify({confirmName,inviteCode})});
+  location.reload();
  }catch(error){toast(error.message)}
 };
 refreshSession();
