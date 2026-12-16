@@ -365,8 +365,14 @@ function setPulseMode(mode){
 
   ctx.clearRect(0,0,w,h);
   // Тихая опорная линия.
+  const baseGradient=ctx.createLinearGradient(0,0,w,0);
+  baseGradient.addColorStop(0,"rgba(255,192,141,0)");
+  baseGradient.addColorStop(.12,"rgba(255,192,141,.10)");
+  baseGradient.addColorStop(.5,"rgba(255,192,141,.13)");
+  baseGradient.addColorStop(.88,"rgba(255,192,141,.10)");
+  baseGradient.addColorStop(1,"rgba(255,192,141,0)");
   ctx.beginPath();ctx.moveTo(0,base);ctx.lineTo(w,base);
-  ctx.strokeStyle="rgba(255,192,141,.12)";ctx.lineWidth=.65;ctx.stroke();
+  ctx.strokeStyle=baseGradient;ctx.lineWidth=.6;ctx.stroke();
 
   const head=Math.min(progress,w);
   if(head>1){
@@ -379,10 +385,18 @@ function setPulseMode(mode){
    }
    ctx.lineTo(head,signal(head,mode));
    ctx.lineCap="round";ctx.lineJoin="round";
-   ctx.strokeStyle=mode==="meeting"?"#ffe0c4":mode==="together"?"#d9c0f2":"#e9bd91";
+   // Градиент делает начало шлейфа почти прозрачным, а конец — ярким у светящейся точки.
+   const tailGradient=ctx.createLinearGradient(0,0,Math.max(head,1),0);
+   const tone=mode==="meeting"?[255,224,196]:mode==="together"?[217,192,242]:[233,189,145];
+   tailGradient.addColorStop(0,`rgba(${tone[0]},${tone[1]},${tone[2]},0)`);
+   tailGradient.addColorStop(.18,`rgba(${tone[0]},${tone[1]},${tone[2]},.16)`);
+   tailGradient.addColorStop(.58,`rgba(${tone[0]},${tone[1]},${tone[2]},.48)`);
+   tailGradient.addColorStop(.88,`rgba(${tone[0]},${tone[1]},${tone[2]},.78)`);
+   tailGradient.addColorStop(1,`rgba(${tone[0]},${tone[1]},${tone[2]},.96)`);
+   ctx.strokeStyle=tailGradient;
    ctx.lineWidth=1.05;
-   ctx.shadowColor=mode==="meeting"?"rgba(255,205,166,.78)":mode==="together"?"rgba(205,174,238,.62)":"rgba(255,190,140,.55)";
-   ctx.shadowBlur=mode==="meeting"?5:mode==="together"?3.5:2.8;
+   ctx.shadowColor=mode==="meeting"?"rgba(255,205,166,.62)":mode==="together"?"rgba(205,174,238,.48)":"rgba(255,190,140,.42)";
+   ctx.shadowBlur=mode==="meeting"?4:mode==="together"?3:2;
    ctx.stroke();
 
    // Светящаяся точка — именно она прокладывает линию.
