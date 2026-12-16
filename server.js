@@ -196,7 +196,7 @@ function safeUser(row) {
 function requireAuth(req, res, next) {
   if (!req.session?.user) {
     return res.status(401).json({
-      error: "Сначала войди в закрытый канал."
+      error: "Сначала войди в тайный канал."
     });
   }
 
@@ -315,7 +315,7 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
       transactionOpen = false;
 
       return res.status(403).json({
-        error: "В закрытом канале уже созданы оба аккаунта."
+        error: "В тайном канале уже созданы оба аккаунта."
       });
     }
 
@@ -697,7 +697,11 @@ app.get("/api/presence", requireAuth, async (_req, res) => {
 app.use(
   express.static(path.join(__dirname, "public"), {
     extensions: ["html"],
-    index: "index.html"
+    index: "index.html",
+    setHeaders: (res) => {
+      // Браузер каждый раз проверяет, нет ли новой версии файла.
+      res.setHeader("Cache-Control", "no-cache");
+    }
   })
 );
 
