@@ -162,7 +162,6 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="screen" id="whisperScreen">
 <div class="panel whisper-panel">
  <div class="panel-head"><h2 id="whisperTitle">Шёпот ветра</h2><button class="close" id="closeWhisper" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="whisperIntro">Здесь можно шептаться по мелочам. Не для вечной памяти, а чтобы просто быть рядом.</p>
  <div class="whispers" id="whispers"></div>
  <div class="wquote" id="wQuote" hidden><span id="wQuoteText"></span><button type="button" id="wQuoteX" aria-label="Убрать цитату">×</button></div>
  <form class="wform" id="whisperForm">
@@ -233,7 +232,7 @@ function applyTexts(){
   if(T.loginPassword!==undefined)$("loginPassword").placeholder=T.loginPassword;
   if(T.inviteCode!==undefined)$("inviteCode").placeholder=T.inviteCode;
   set("logoutBtn","logoutButton");set("changePwBtn","changePasswordButton");
-  set("myPhrasesBtn","myPhrasesButton");set("newsBtnText","newsButton");set("newsTitle","newsTitle");set("newsIntro","newsIntro");set("whisperBtnText","whisperButton");set("houseBtnText","houseButton");set("houseSoon","houseSoon");set("whisperTitle","whisperTitle");set("whisperIntro","whisperIntro");set("houseTitle","houseTitle");set("houseText","houseText");set("whisperSend","whisperSend");set("replyBtn","replyButton");if(T.whisperPlaceholder!==undefined)$("whisperText").placeholder=T.whisperPlaceholder;set("phTitle","phrasesTitle");set("phDesc","phrasesDesc");
+  set("myPhrasesBtn","myPhrasesButton");set("newsBtnText","newsButton");set("newsTitle","newsTitle");set("newsIntro","newsIntro");set("whisperBtnText","whisperButton");set("houseBtnText","houseButton");set("houseSoon","houseSoon");set("whisperTitle","whisperTitle");set("houseTitle","houseTitle");set("houseText","houseText");set("whisperSend","whisperSend");set("replyBtn","replyButton");if(T.whisperPlaceholder!==undefined)$("whisperText").placeholder=T.whisperPlaceholder;set("phTitle","phrasesTitle");set("phDesc","phrasesDesc");
   set("pwTitle","pwTitle");set("pwDesc","pwDesc");
 }
 applyTexts();
