@@ -108,7 +108,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <div class="pulse-line pulse-solo" id="pulseLine" aria-hidden="true">
 <canvas id="pulseCanvas"></canvas>
 </div></header>
-<section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание ↻</button><button class="mini" id="replyBtn" hidden>Ответить ↗</button><button class="mini" id="hide">Свернуть</button></div></article></section>
+<section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание</button><button class="mini" id="replyBtn" hidden>Ответить</button><button class="mini" id="hide">Свернуть</button></div></article></section>
 <section class="controls">
 <button class="primary" id="openBoard"><span class="glyph">✧</span><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— оставить или перечитать следы —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
 <div class="grid">
@@ -155,7 +155,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="screen" id="newsScreen">
 <div class="panel">
  <div class="panel-head"><h2 id="newsTitle">Что нового</h2><button class="close" id="closeNews" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="newsIntro">Здесь я рассказываю, что появилось на сайте.</p>
+ <p class="board-intro" id="newsIntro">Здесь я буду делиться с тобой тем, что нового появилось на нашем сайте</p>
  <div id="newsList"></div>
 </div>
 </section>
@@ -174,14 +174,14 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <div class="auth" id="houseAuth" style="display:none">
  <div class="authbox">
   <h2 id="houseTitle">Наш дом</h2>
-  <p id="houseText">Дом ещё строится. Совсем скоро сюда можно будет войти 🏡</p>
-  <button id="houseClose" type="button">Ждём с нетерпением</button>
+  <p id="houseText">Дом ещё строится. Совсем скоро сюда можно будет войти</p>
+  <button id="houseClose" type="button">Жди малышка</button>
  </div>
 </div>
 <div class="auth" id="phAuth" style="display:none">
  <div class="authbox" style="width:min(100%,520px)">
   <h2 id="phTitle">Мои послания для неё</h2>
-  <p id="phDesc">Эти послания увидит только она: они выпадут ей, когда она нажмёт «Поймать …». Выбери вкладку, напиши и добавь.</p>
+  <p id="phDesc">Выбери вкладку, напиши и добавь. Всё просто)</p>
   <div class="phtabs"><button type="button" class="phtab on" data-k="warm">Тепло</button><button type="button" class="phtab" data-k="play">Улыбка</button><button type="button" class="phtab" data-k="magic">Искорка</button></div>
   <div class="phlist" id="phList"></div>
   <textarea id="phText" maxlength="600" placeholder="Напиши послание…"></textarea>
