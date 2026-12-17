@@ -104,13 +104,13 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <body>
 <canvas id="embers" aria-hidden="true"></canvas>
 <main id="home">
-<header><h1 id="ttl">Тайный канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Тайное пространство · 2 души</span></div>
+<header><h1 id="ttl">Тайный канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Тайное пространство · 2 участницы</span></div>
 <div class="pulse-line pulse-solo" id="pulseLine" aria-hidden="true">
 <canvas id="pulseCanvas"></canvas>
 </div></header>
 <section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание ↻</button><button class="mini" id="replyBtn" hidden>Ответить ↗</button><button class="mini" id="hide">Свернуть</button></div></article></section>
 <section class="controls">
-<button class="primary" id="openBoard"><span class="glyph">✧</span><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— наши зарубки на коре —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
+<button class="primary" id="openBoard"><span class="glyph">✧</span><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— оставить или перечитать следы —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
 <div class="grid">
 <button class="secondary" data-kind="warm"><span id="lblWarm">Поймать<br>тепло</span></button>
 <button class="secondary" data-kind="play"><span id="lblPlay">Поймать<br>улыбку</span></button>
@@ -119,7 +119,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <div class="hint" id="btnHint"></div>
 <div class="dock">
 <button class="dockbtn" id="openWhisper" type="button"><span id="whisperBtnText">Шёпот ветра</span><span class="badge" id="whisperBadge" hidden>0</span></button>
-<button class="dockbtn" id="myPhrasesBtn" type="button">Написать послания</button>
+<button class="dockbtn" id="myPhrasesBtn" type="button">✎ Написать послания</button>
 <button class="dockbtn soon" id="openHouse" type="button"><span id="houseBtnText">Наш дом</span><small id="houseSoon">скоро</small></button>
 </div>
 <div class="account"><button id="newsBtn" type="button"><span id="newsBtnText">✦ Что нового</span><i class="newsdot" id="newsDot" hidden></i></button><span>·</span><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
@@ -129,10 +129,11 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="screen" id="boardScreen">
 <div class="panel">
  <div class="panel-head"><h2 id="boardTitle">Наше дерево</h2><button class="close" id="closeBoard" aria-label="Закрыть">×</button></div>
- <button class="new-note" id="toggleForm">Вырезать на коре</button>
+ <p class="board-intro" id="boardIntro">Каждое послание — след, который остаётся. Здесь можно перечитать всё, что вы оставили друг другу.</p>
+ <button class="new-note" id="toggleForm">＋ Оставить след</button>
  <form class="formbox" id="noteForm">
   <textarea id="noteText" maxlength="1200" placeholder="Напиши то, что хочется оставить на нашем дереве…" required></textarea>
-  <div class="form-actions"><button class="send" type="submit" id="sendBtn">Вырезать</button><button class="cancel" type="button" id="cancelForm">Отмена</button></div>
+  <div class="form-actions"><button class="send" type="submit" id="sendBtn">Оставить послание</button><button class="cancel" type="button" id="cancelForm">Отмена</button></div>
  </form>
  <div class="posts" id="posts"></div>
  <p class="authhint" id="boardHint">Всё, что мы вырезаем на дереве, хранится в тайном архиве. Доступ к нему только у нас двоих, с любого устройства после входа.</p>
@@ -154,14 +155,14 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="screen" id="newsScreen">
 <div class="panel">
  <div class="panel-head"><h2 id="newsTitle">Что нового</h2><button class="close" id="closeNews" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="newsIntro">Здесь я буду делиться с тобой тем, что нового появилось на нашем сайте</p>
+ <p class="board-intro" id="newsIntro">Здесь я рассказываю, что появилось на сайте.</p>
  <div id="newsList"></div>
 </div>
 </section>
 <section class="screen" id="whisperScreen">
 <div class="panel whisper-panel">
  <div class="panel-head"><h2 id="whisperTitle">Шёпот ветра</h2><button class="close" id="closeWhisper" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="whisperIntro">Здесь можно шептаться по мелочам. Не для вечной памяти, а чтобы просто быть рядом</p>
+ <p class="board-intro" id="whisperIntro">Здесь можно шептаться по мелочам. Не для вечной памяти, а чтобы просто быть рядом.</p>
  <div class="whispers" id="whispers"></div>
  <div class="wquote" id="wQuote" hidden><span id="wQuoteText"></span><button type="button" id="wQuoteX" aria-label="Убрать цитату">×</button></div>
  <form class="wform" id="whisperForm">
@@ -173,13 +174,14 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <div class="auth" id="houseAuth" style="display:none">
  <div class="authbox">
   <h2 id="houseTitle">Наш дом</h2>
-  <p id="houseText">Дом ещё строится. Совсем скоро сюда можно будет войти</p>
-  <button id="houseClose" type="button">Жди малышка</button>
+  <p id="houseText">Дом ещё строится. Совсем скоро сюда можно будет войти 🏡</p>
+  <button id="houseClose" type="button">Ждём с нетерпением</button>
  </div>
 </div>
 <div class="auth" id="phAuth" style="display:none">
  <div class="authbox" style="width:min(100%,520px)">
-  <h2 id="phTitle">Мои послания</h2>
+  <h2 id="phTitle">Мои послания для неё</h2>
+  <p id="phDesc">Эти послания увидит только она: они выпадут ей, когда она нажмёт «Поймать …». Выбери вкладку, напиши и добавь.</p>
   <div class="phtabs"><button type="button" class="phtab on" data-k="warm">Тепло</button><button type="button" class="phtab" data-k="play">Улыбка</button><button type="button" class="phtab" data-k="magic">Искорка</button></div>
   <div class="phlist" id="phList"></div>
   <textarea id="phText" maxlength="600" placeholder="Напиши послание…"></textarea>
