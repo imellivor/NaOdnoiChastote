@@ -104,13 +104,13 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <body>
 <canvas id="embers" aria-hidden="true"></canvas>
 <main id="home">
-<header><h1 id="ttl">Тайный канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Тайное пространство · 2 участницы</span></div>
+<header><h1 id="ttl">Тайный канал связи</h1><div class="status"><i class="dot"></i><span id="whoStatus">Тайное пространство · 2 души</span></div>
 <div class="pulse-line pulse-solo" id="pulseLine" aria-hidden="true">
 <canvas id="pulseCanvas"></canvas>
 </div></header>
 <section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание</button><button class="mini" id="replyBtn" hidden>Ответить</button><button class="mini" id="hide">Свернуть</button></div></article></section>
 <section class="controls">
-<button class="primary" id="openBoard"><span class="glyph">✧</span><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— оставить или перечитать следы —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
+<button class="primary" id="openBoard"><span class="glyph">✧</span><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— наши зарубки на коре —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
 <div class="grid">
 <button class="secondary" data-kind="warm"><span id="lblWarm">Поймать<br>тепло</span></button>
 <button class="secondary" data-kind="play"><span id="lblPlay">Поймать<br>улыбку</span></button>
@@ -120,7 +120,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <div class="dock">
 <button class="dockbtn" id="openWhisper" type="button"><span id="whisperBtnText">Шёпот ветра</span><span class="badge" id="whisperBadge" hidden>0</span></button>
 <button class="dockbtn" id="myPhrasesBtn" type="button">✎ Написать послания</button>
-<button class="dockbtn soon" id="openHouse" type="button"><span id="houseBtnText">Наш дом</span><small id="houseSoon">скоро</small></button>
+<button class="dockbtn soon" id="openHouse" type="button"><span id="houseBtnText">Наш дом</span></button>
 </div>
 <div class="account"><button id="newsBtn" type="button"><span id="newsBtnText">✦ Что нового</span><i class="newsdot" id="newsDot" hidden></i></button><span>·</span><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
 </section>
@@ -129,11 +129,11 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="screen" id="boardScreen">
 <div class="panel">
  <div class="panel-head"><h2 id="boardTitle">Наше дерево</h2><button class="close" id="closeBoard" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="boardIntro">Каждое послание — след, который остаётся. Здесь можно перечитать всё, что вы оставили друг другу.</p>
- <button class="new-note" id="toggleForm">＋ Оставить след</button>
+ <p class="board-intro" id="boardIntro">Здесь мы вырезаем друг для друга слова, как ножом на коре. Всё, что вырезано, остаётся навсегда.</p>
+ <button class="new-note" id="toggleForm">＋ Вырезать на коре</button>
  <form class="formbox" id="noteForm">
-  <textarea id="noteText" maxlength="1200" placeholder="Напиши то, что хочется оставить на нашем дереве…" required></textarea>
-  <div class="form-actions"><button class="send" type="submit" id="sendBtn">Оставить послание</button><button class="cancel" type="button" id="cancelForm">Отмена</button></div>
+  <textarea id="noteText" maxlength="1200" placeholder="Что хочется вырезать на нашем дереве…" required></textarea>
+  <div class="form-actions"><button class="send" type="submit" id="sendBtn">Вырезать</button><button class="cancel" type="button" id="cancelForm">Отмена</button></div>
  </form>
  <div class="posts" id="posts"></div>
  <p class="authhint" id="boardHint">Всё, что мы вырезаем на дереве, хранится в тайном архиве. Доступ к нему только у нас двоих, с любого устройства после входа.</p>
@@ -149,19 +149,20 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
   <input id="inviteCode" type="password" autocomplete="off" maxlength="100" placeholder="Код приглашения" style="display:none">
   <button id="loginBtn">Войти</button>
   <button id="authSwitch" type="button" style="margin-top:9px;background:transparent;border-color:rgba(255,190,145,.25)">Создать аккаунт</button>
-  <div class="authhint" id="authHint">Регистрация открыта только для тебя.</div>
+  <div class="authhint" id="authHint">Сюда пускают только нас двоих.</div>
  </div>
 </div>
 <section class="screen" id="newsScreen">
 <div class="panel">
  <div class="panel-head"><h2 id="newsTitle">Что нового</h2><button class="close" id="closeNews" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="newsIntro">Здесь я буду делиться с тобой тем, что нового появилось на нашем сайте</p>
+ <p class="board-intro" id="newsIntro">Здесь я делюсь с тобой новостями, что появилось на нашем сайте.</p>
  <div id="newsList"></div>
 </div>
 </section>
 <section class="screen" id="whisperScreen">
 <div class="panel whisper-panel">
  <div class="panel-head"><h2 id="whisperTitle">Шёпот ветра</h2><button class="close" id="closeWhisper" aria-label="Закрыть">×</button></div>
+ <p class="board-intro" id="whisperIntro">Здесь можно шептаться по мелочам. Не для вечной памяти, а чтобы просто быть рядом.</p>
  <div class="whispers" id="whispers"></div>
  <div class="wquote" id="wQuote" hidden><span id="wQuoteText"></span><button type="button" id="wQuoteX" aria-label="Убрать цитату">×</button></div>
  <form class="wform" id="whisperForm">
@@ -179,8 +180,8 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 </div>
 <div class="auth" id="phAuth" style="display:none">
  <div class="authbox" style="width:min(100%,520px)">
-  <h2 id="phTitle">Мои послания для неё</h2>
-  <p id="phDesc">Выбери вкладку, напиши и добавь. Всё просто)</p>
+  <h2 id="phTitle">Мои послания</h2>
+  <p id="phDesc">Эти послания увижу только я: они выпадут мне, когда я нажму «Поймать …». Выбери раздел, напиши и добавь.</p>
   <div class="phtabs"><button type="button" class="phtab on" data-k="warm">Тепло</button><button type="button" class="phtab" data-k="play">Улыбка</button><button type="button" class="phtab" data-k="magic">Искорка</button></div>
   <div class="phlist" id="phList"></div>
   <textarea id="phText" maxlength="600" placeholder="Напиши послание…"></textarea>
@@ -193,13 +194,13 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
   <h2 id="pwTitle">Новый пароль</h2>
   <p id="pwDesc">Придумай новый пароль (не короче 10 символов). Для подтверждения нужен код приглашения.</p>
   <input id="pwNew" type="password" autocomplete="new-password" maxlength="128" placeholder="Новый пароль">
-  <label class="showpw"><input type="checkbox" id="pwShow"><span>показать пароль</span></label>
+  <label class="showpw"><input type="checkbox" id="pwShow"><span id="pwShowLabel">показать пароль</span></label>
   <input id="pwCode" type="password" autocomplete="off" maxlength="100" placeholder="Код приглашения">
   <button id="pwSave" type="button">Сохранить пароль</button>
   <button id="pwCancel" type="button" style="margin-top:9px;background:transparent;border-color:rgba(255,190,145,.25)">Отмена</button>
   <details class="danger" id="delBox">
-   <summary>Удалить этот аккаунт…</summary>
-   <p>Аккаунт и все его послания на дереве исчезнут навсегда. Чтобы подтвердить, впиши имя этого аккаунта и код приглашения.</p>
+   <summary id="delSummary">Удалить этот аккаунт…</summary>
+   <p id="delText">Аккаунт и все его послания на дереве исчезнут навсегда. Чтобы подтвердить, впиши имя этого аккаунта и код приглашения.</p>
    <input id="delName" autocomplete="off" maxlength="32" placeholder="Имя этого аккаунта">
    <input id="delCode" type="password" autocomplete="off" maxlength="100" placeholder="Код приглашения">
    <button id="delBtn" type="button">Удалить навсегда</button>
@@ -217,23 +218,13 @@ let currentKind="random",lastIndex=-1,currentUser=null,authMode="login",presence
 const $=id=>document.getElementById(id);
 function setLines(el,text){el.textContent="";String(text).split("\n").forEach((part,i)=>{if(i)el.append(document.createElement("br"));el.append(part)})}
 function applyTexts(){
-  const set=(id,key)=>{if(T[key]!==undefined)$(id).textContent=T[key]};
-  const lines=(id,key)=>{if(T[key]!==undefined)setLines($(id),T[key])};
-  set("ttl","title");if(T.title)document.title=T.title;
-  set("whoStatus","statusIdle");
-  set("btnHint","buttonsHint");
-  set("treeTitle","treeTitle");set("treeSub","treeSub");
-  lines("lblWarm","buttonWarm");lines("lblPlay","buttonPlay");lines("lblMagic","buttonMagic");
-  set("boardTitle","boardTitle");set("boardIntro","boardIntro");set("boardHint","boardHint");
-  set("sendBtn","sendButton");set("cancelForm","cancelButton");
-  if(T.boardPlaceholder!==undefined)$("noteText").placeholder=T.boardPlaceholder;
-  if(T.newNote!==undefined)$("toggleForm").textContent=T.newNote;
-  if(T.loginName!==undefined)$("loginName").placeholder=T.loginName;
-  if(T.loginPassword!==undefined)$("loginPassword").placeholder=T.loginPassword;
-  if(T.inviteCode!==undefined)$("inviteCode").placeholder=T.inviteCode;
-  set("logoutBtn","logoutButton");set("changePwBtn","changePasswordButton");
-  set("myPhrasesBtn","myPhrasesButton");set("newsBtnText","newsButton");set("newsTitle","newsTitle");set("newsIntro","newsIntro");set("whisperBtnText","whisperButton");set("houseBtnText","houseButton");set("houseSoon","houseSoon");set("whisperTitle","whisperTitle");set("houseTitle","houseTitle");set("houseText","houseText");set("whisperSend","whisperSend");set("replyBtn","replyButton");if(T.whisperPlaceholder!==undefined)$("whisperText").placeholder=T.whisperPlaceholder;set("phTitle","phrasesTitle");set("phDesc","phrasesDesc");
-  set("pwTitle","pwTitle");set("pwDesc","pwDesc");
+  const set=(id,key)=>{const el=$(id);if(el&&T[key]!==undefined)el.textContent=T[key]};
+  const lines=(id,key)=>{const el=$(id);if(el&&T[key]!==undefined)setLines(el,T[key])};
+  const ph=(id,key)=>{const el=$(id);if(el&&T[key]!==undefined)el.placeholder=T[key]};
+  [["ttl","title"],["whoStatus","statusIdle"],["btnHint","buttonsHint"],["treeTitle","treeTitle"],["treeSub","treeSub"],["again","againButton"],["replyBtn","replyButton"],["hide","hideButton"],["boardTitle","boardTitle"],["boardIntro","boardIntro"],["boardHint","boardHint"],["toggleForm","newNote"],["sendBtn","sendButton"],["cancelForm","cancelButton"],["whisperBtnText","whisperButton"],["myPhrasesBtn","myPhrasesButton"],["houseBtnText","houseButton"],["newsBtnText","newsButton"],["changePwBtn","changePasswordButton"],["logoutBtn","logoutButton"],["newsTitle","newsTitle"],["newsIntro","newsIntro"],["whisperTitle","whisperTitle"],["whisperIntro","whisperIntro"],["whisperSend","whisperSend"],["houseTitle","houseTitle"],["houseText","houseText"],["houseClose","houseClose"],["phTitle","phrasesTitle"],["phDesc","phrasesDesc"],["phAdd","phraseAddButton"],["phClose","doneButton"],["pwTitle","pwTitle"],["pwDesc","pwDesc"],["pwShowLabel","pwShowLabel"],["pwSave","pwSaveButton"],["pwCancel","cancelButton"],["delSummary","delSummary"],["delText","delText"],["delBtn","delButton"],["authTitle","authLoginTitle"],["authDescription","authLoginDesc"],["authHint","authLoginHint"],["loginBtn","loginButton"],["authSwitch","switchToRegister"]].forEach(([id,key])=>set(id,key));
+  [["lblWarm","buttonWarm"],["lblPlay","buttonPlay"],["lblMagic","buttonMagic"]].forEach(([id,key])=>lines(id,key));
+  [["noteText","boardPlaceholder"],["loginName","loginName"],["loginPassword","loginPassword"],["inviteCode","inviteCode"],["whisperText","whisperPlaceholder"],["phText","phrasePlaceholder"],["pwNew","pwNewPlaceholder"],["pwCode","inviteCode"],["delName","delNamePlaceholder"],["delCode","inviteCode"]].forEach(([id,key])=>ph(id,key));
+  if(T.title)document.title=T.title;
 }
 applyTexts();
 const treeSubNormal=$("treeSub").textContent,baseTitle=document.title;
@@ -241,7 +232,7 @@ const boardIsOpen=()=>$("boardScreen").classList.contains("open");
 let unreadTree=0,unreadWhisper=0;
 function renderBadges(){
  const b=$("treeBadge");b.hidden=!unreadTree;b.textContent=unreadTree>9?"9+":String(unreadTree);
- $("treeSub").textContent=unreadTree?t("treeSubNew","— на дереве есть новое —"):treeSubNormal;
+ $("treeSub").textContent=unreadTree?t("treeSubNew","— на дереве новая зарубка —"):treeSubNormal;
  const w=$("whisperBadge");w.hidden=!unreadWhisper;w.textContent=unreadWhisper>9?"9+":String(unreadWhisper);
  const total=unreadTree+unreadWhisper;
  document.title=(total?"("+total+") ":"")+baseTitle;
@@ -284,18 +275,18 @@ function setAuthMode(mode){
  authMode=mode;
  const registering=mode==="register";
  $("authTitle").textContent=registering?t("authRegisterTitle","Создать личный канал"):t("authLoginTitle","Вход в тайный канал");
- $("authDescription").textContent=registering?t("authRegisterDesc","Создай свой позывной и пароль. В канале будет только две участницы."):t("authLoginDesc","Введи свой позывной и пароль, чтобы открыть личный канал.");
+ $("authDescription").textContent=registering?t("authRegisterDesc","Придумай себе позывной и пароль (не короче 10 символов)."):t("authLoginDesc","Введи свой позывной и пароль, чтобы открыть личный канал.");
  $("loginPassword").autocomplete=registering?"new-password":"current-password";
  $("inviteCode").style.display=registering?"block":"none";
  $("loginBtn").textContent=registering?t("registerButton","Зарегистрироваться"):t("loginButton","Войти");
  $("authSwitch").textContent=registering?t("switchToLogin","У меня уже есть аккаунт"):t("switchToRegister","Создать аккаунт");
- $("authHint").textContent=registering?t("authRegisterHint","Понадобится код приглашения."):t("authLoginHint","Регистрация открыта только для тебя.");
+ $("authHint").textContent=registering?t("authRegisterHint","Код приглашения тебе передала я. Если не помнишь, спроси меня."):t("authLoginHint","Сюда пускают только нас двоих.");
 }
 $("authSwitch").onclick=()=>setAuthMode(authMode==="login"?"register":"login");
 setAuthMode("login");
 async function loginOrRegister(){
  const username=$("loginName").value.trim(),password=$("loginPassword").value.trim();
- if(!username||!password){toast("Заполни имя и пароль");return}
+ if(!username||!password){toast(t("toastFillAuth","Заполни имя и пароль"));return}
  try{
   const path=authMode==="register"?"/auth/register":"/auth/login";
   const body={username,password};
@@ -303,7 +294,7 @@ async function loginOrRegister(){
   const result=await api(path,{method:"POST",body:JSON.stringify(body)});
   currentUser=result.user;
   $("auth").style.display="none";
-  $("whoStatus").textContent=t("statusOpen","Канал открыт · {name}").replace("{name}",currentUser.displayName);
+  $("whoStatus").textContent=t("statusOpen","На связи · {name}").replace("{name}",currentUser.displayName);
   await renderPosts();await refreshPresence();startPresence();
  }catch(error){toast(error.message)}
 }
@@ -315,7 +306,7 @@ async function refreshSession(){
   const result=await api("/auth/me");
   currentUser=result.user;
   $("auth").style.display="none";
-  $("whoStatus").textContent=t("statusOpen","Канал открыт · {name}").replace("{name}",currentUser.displayName);
+  $("whoStatus").textContent=t("statusOpen","На связи · {name}").replace("{name}",currentUser.displayName);
   await renderPosts();await refreshPresence();startPresence();
  }catch(_){currentUser=null;$("auth").style.display="flex"}
 }
@@ -323,28 +314,28 @@ async function renderPosts(){
  const root=$("posts");const frag=document.createDocumentFragment();
  try{
   const {posts}=await api("/posts");
-  if(!posts.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=t("boardEmpty","На дереве пока нет записей. Оставьте первый след — пусть с него начнётся ваша история.");frag.append(empty);root.replaceChildren(frag);return 0}
+  if(!posts.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=t("boardEmpty","На дереве пока пусто. Давай вырежем первое слово, пусть с него начнётся наша история.");frag.append(empty);root.replaceChildren(frag);return 0}
   [...posts].sort((a,b)=>b.id-a.id).forEach(p=>{
    const card=document.createElement("article");card.className="post"+(p.authorId===currentUser.id?"":" her");
    const meta=document.createElement("div");meta.className="post-meta";
-   const who=document.createElement("span");who.textContent=(p.authorId===currentUser.id?t("postMine","ТВОЙ СЛЕД · "):t("postTheirs","СЛЕД · "))+p.authorName;
+   const who=document.createElement("span");who.textContent=(p.authorId===currentUser.id?t("postMine","ЗАРУБКА · "):t("postTheirs","ЗАРУБКА · "))+p.authorName;
    const date=document.createElement("time");date.textContent=new Date(p.createdAt).toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"});
    meta.append(who,date);
-   if(p.replyToText){const quote=document.createElement("div");quote.className="reply-context";quote.textContent="В ответ на: "+p.replyToText;card.append(quote)}
+   if(p.replyToText){const quote=document.createElement("div");quote.className="reply-context";quote.textContent=t("replyToLabel","В ответ на: ")+p.replyToText;card.append(quote)}
    const words=document.createElement("div");words.className="post-text";words.textContent=p.text;
    card.append(meta,words);frag.append(card);
   });
   root.replaceChildren(frag);return Math.max(...posts.map(p=>p.id));
  }catch(error){toast(error.message);return 0}
 }
-$("openBoard").onclick=async()=>{$("boardScreen").classList.add("open");$("noteForm").classList.remove("open");$("toggleForm").textContent=t("newNote","＋ Оставить след");const maxId=await renderPosts();await markSeen(maxId)};
+$("openBoard").onclick=async()=>{$("boardScreen").classList.add("open");$("noteForm").classList.remove("open");$("toggleForm").textContent=t("newNote","＋ Вырезать на коре");const maxId=await renderPosts();await markSeen(maxId)};
 $("closeBoard").onclick=()=>$("boardScreen").classList.remove("open");
-$("toggleForm").onclick=()=>{const f=$("noteForm");const opening=!f.classList.contains("open");f.classList.toggle("open",opening);$("toggleForm").textContent=opening?t("hideForm","− Скрыть форму"):t("newNote","＋ Оставить след");if(opening)$("noteText").focus()};
-function closeForm(){$("noteForm").classList.remove("open");$("toggleForm").textContent=t("newNote","＋ Оставить след");$("noteText").value=""}
+$("toggleForm").onclick=()=>{const f=$("noteForm");const opening=!f.classList.contains("open");f.classList.toggle("open",opening);$("toggleForm").textContent=opening?t("hideForm","− Скрыть форму"):t("newNote","＋ Вырезать на коре");if(opening)$("noteText").focus()};
+function closeForm(){$("noteForm").classList.remove("open");$("toggleForm").textContent=t("newNote","＋ Вырезать на коре");$("noteText").value=""}
 $("cancelForm").onclick=closeForm;
 $("noteForm").onsubmit=async e=>{
  e.preventDefault();const text=$("noteText").value.trim();if(!text||!currentUser)return;
- try{await api("/posts",{method:"POST",body:JSON.stringify({text})});closeForm();await renderPosts();toast(t("toastSaved","Твой след остался на дереве ✨"))}
+ try{await api("/posts",{method:"POST",body:JSON.stringify({text})});closeForm();await renderPosts();toast(t("toastSaved","Вырезано на нашем дереве ✨"))}
  catch(error){toast(error.message)}
 };
 async function refreshPresence(){
@@ -354,7 +345,7 @@ async function refreshPresence(){
   if(whisperIsOpen()){if(unreadWhispers>0){const wid=await renderWhispers(false);await markWhispersSeen(wid)}}else setWhisperUnread(unreadWhispers||0);
   const other=users.find(u=>u.id!==currentUser.id);
   const isOtherOnline=Boolean(other&&other.online);
-  $("whoStatus").textContent=isOtherOnline?t("statusOnline","Вы на одной частоте · {name} онлайн").replace("{name}",other.displayName):t("statusOpen","Канал открыт · {name}").replace("{name}",currentUser.displayName);
+  $("whoStatus").textContent=isOtherOnline?t("statusOnline","Мы на одной частоте · {name} рядом ♥").replace("{name}",other.displayName):t("statusOpen","На связи · {name}").replace("{name}",currentUser.displayName);
 
   // Пульс канала: одиночный ритм, короткое волнение при встрече и общий ритм.
   if(isOtherOnline&&!otherIsOnline){
@@ -488,7 +479,7 @@ function refreshNewsDot(){$("newsDot").hidden=!(newsMaxId>newsSeenId())}
 refreshNewsDot();
 function renderNews(){
  const root=$("newsList");root.textContent="";
- if(!NEWS.length){const e=document.createElement("div");e.className="empty";e.textContent="Пока новостей нет.";root.append(e);return}
+ if(!NEWS.length){const e=document.createElement("div");e.className="empty";e.textContent=t("newsEmpty","Пока новостей нет.");root.append(e);return}
  NEWS.forEach(n=>{
   const card=document.createElement("article");card.className="news-item";
   const d=document.createElement("div");d.className="news-date";d.textContent=n.date||"";
@@ -528,7 +519,7 @@ async function renderWhispers(stick){
    if(mine){
     const del=document.createElement("button");del.type="button";del.className="wdel";del.textContent="×";del.setAttribute("aria-label","Удалить");
     del.onclick=async()=>{
-     if(!confirm("Удалить этот шёпот?"))return;
+     if(!confirm(t("confirmDeleteWhisper","Удалить этот шёпот?")))return;
      try{await api("/whispers/"+w.id,{method:"DELETE"});await renderWhispers(false)}catch(error){toast(error.message)}
     };
     meta.append(del);
@@ -578,7 +569,7 @@ $("pwCancel").onclick=()=>{$("pwAuth").style.display="none"};
 $("pwShow").onchange=()=>{$("pwNew").type=$("pwShow").checked?"text":"password"};
 $("pwSave").onclick=async()=>{
  const newPassword=$("pwNew").value.trim(),inviteCode=$("pwCode").value;
- if(!newPassword||!inviteCode){toast("Заполни оба поля");return}
+ if(!newPassword||!inviteCode){toast(t("toastFillBoth","Заполни оба поля"));return}
  try{
   await api("/auth/change-password",{method:"POST",body:JSON.stringify({newPassword,inviteCode})});
   $("pwAuth").style.display="none";
@@ -586,7 +577,7 @@ $("pwSave").onclick=async()=>{
  }catch(error){toast(error.message)}
 };
 let phKind="warm",phItems=[];
-const phNames={warm:"Тепло",play:"Улыбка",magic:"Искорка"};
+const phNames={warm:t("tabWarm","Тепло"),play:t("tabPlay","Улыбка"),magic:t("tabMagic","Искорка")};
 function phRender(){
  document.querySelectorAll(".phtab").forEach(b=>{b.classList.toggle("on",b.dataset.k===phKind);b.textContent=phNames[b.dataset.k]+" · "+phItems.filter(x=>x.kind===b.dataset.k).length});
  const list=$("phList");list.textContent="";
@@ -597,7 +588,7 @@ function phRender(){
   const txt=document.createElement("span");txt.textContent=x.text;
   const del=document.createElement("button");del.type="button";del.className="phdel";del.textContent="×";del.setAttribute("aria-label","Удалить");
   del.onclick=async()=>{
-   if(!confirm("Удалить это послание?"))return;
+   if(!confirm(t("confirmDeletePhrase","Удалить это послание?")))return;
    try{await api("/phrases/"+x.id,{method:"DELETE"});phItems=phItems.filter(y=>y.id!==x.id);phRender()}catch(error){toast(error.message)}
   };
   row.append(txt,del);list.append(row);
@@ -612,7 +603,7 @@ document.querySelectorAll(".phtab").forEach(b=>b.onclick=()=>{phKind=b.dataset.k
 $("phClose").onclick=()=>{$("phAuth").style.display="none"};
 $("phAdd").onclick=async()=>{
  const text=$("phText").value.trim();
- if(!text){toast("Сначала напиши послание");return}
+ if(!text){toast(t("toastWriteFirst","Сначала напиши послание"));return}
  try{
   const data=await api("/phrases",{method:"POST",body:JSON.stringify({kind:phKind,text})});
   phItems.unshift({id:data.id,kind:phKind,text});$("phText").value="";phRender();
@@ -621,8 +612,8 @@ $("phAdd").onclick=async()=>{
 };
 $("delBtn").onclick=async()=>{
  const confirmName=$("delName").value.trim(),inviteCode=$("delCode").value;
- if(!confirmName||!inviteCode){toast("Впиши имя и код приглашения");return}
- if(!confirm("Удалить аккаунт навсегда вместе с его посланиями? Это нельзя отменить."))return;
+ if(!confirmName||!inviteCode){toast(t("toastNameAndCode","Впиши имя и код приглашения"));return}
+ if(!confirm(t("confirmDeleteAccount","Удалить аккаунт навсегда вместе с его посланиями? Это нельзя отменить.")))return;
  try{
   await api("/auth/delete-account",{method:"POST",body:JSON.stringify({confirmName,inviteCode})});
   location.reload();
