@@ -25,7 +25,7 @@ header{text-align:center;text-shadow:0 2px 15px #000}h1{font-size:clamp(23px,6vw
 .primary:active,.secondary:active,.outline:active{transform:scale(.985)}
 .primary{display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,480px);margin:0 auto 10px;padding:14px 17px;border-radius:999px;font-size:clamp(19px,5vw,24px)}
 .primary .glyph{font:25px system-ui,sans-serif;color:var(--gold)}.primary small{display:block;color:#d8b8a8;font-size:12px;margin-top:3px;letter-spacing:.08em}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.secondary{min-height:68px;padding:10px 5px;border-radius:17px;font-size:14px;line-height:1.25}.ico{display:block;font-size:20px;margin-bottom:4px;color:#ffc18d}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.secondary{min-height:54px;padding:10px 5px;border-radius:17px;font-size:14px;line-height:1.25}.ico{display:block;font-size:20px;margin-bottom:4px;color:#ffc18d}
 .reply-context{font:11px/1.4 system-ui,sans-serif;color:#c5a9d8;border-left:2px solid #b89aff;padding:5px 8px;margin-bottom:9px;overflow-wrap:anywhere}.hint{text-align:center;margin:12px 0 0;padding:0 6px;font:12px/1.5 system-ui,sans-serif;color:#f0d3c0;text-shadow:0 2px 10px #000}.hint:empty{display:none}.footer{text-align:center;margin:0 auto 9px;padding:0 3px;color:#f0c4a8;font-size:15px;letter-spacing:.06em;text-shadow:0 2px 12px #000;white-space:normal;max-width:100%}
 .account{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px;font:11px system-ui,sans-serif;color:#9d8a93}.account button{background:none;border:0;color:#cdaa98;text-decoration:underline;padding:8px 6px;font:inherit}.showpw{display:flex;align-items:center;justify-content:center;gap:7px;margin:-2px 0 12px;font:12px system-ui,sans-serif;color:#c7b5c3}.showpw input{width:auto;margin:0}
 .board-btn{display:block;margin:13px auto 0;padding:10px 18px;border:1px solid rgba(207,169,255,.55);border-radius:999px;background:rgba(13,10,23,.84);color:#e8d2ff;font-size:14px}
@@ -68,9 +68,31 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .badge{position:absolute;top:-10px;right:16px;min-width:27px;height:27px;padding:0 8px;border-radius:999px;background:linear-gradient(135deg,#ffd59a,#ff8fa8);color:#2a1220;font:700 14px/27px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px rgba(9,10,19,.92),0 0 20px rgba(255,160,120,.8);animation:badgepulse 1.8s ease-in-out infinite}
 .badge[hidden]{display:none}
 @keyframes badgepulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.mini[hidden]{display:none}
+.dock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
+.dockbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:8px 6px;border:1px solid rgba(207,169,255,.5);border-radius:16px;background:rgba(13,10,23,.84);color:#e8d2ff;font-size:13px;line-height:1.25;transition:transform .16s}
+.dockbtn:active{transform:scale(.985)}
+.dockbtn small{display:block;margin-top:2px;font:10px system-ui,sans-serif;letter-spacing:.12em;color:#9c8bb5}
+.dockbtn.soon{border-style:dashed;opacity:.85}
+.dockbtn .badge{top:-9px;right:8px;min-width:22px;height:22px;padding:0 6px;font:700 12px/22px system-ui,sans-serif}
+.whisper-panel{height:100%;min-height:0;display:flex;flex-direction:column}
+.whispers{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:4px 2px 10px}
+.wb{max-width:84%;padding:9px 12px 7px;border-radius:16px;font-size:15px;line-height:1.42;overflow-wrap:anywhere;white-space:pre-wrap}
+.wb.me{align-self:flex-end;background:linear-gradient(120deg,rgba(255,169,103,.17),rgba(255,255,255,.05));border:1px solid rgba(255,184,132,.3);border-bottom-right-radius:5px}
+.wb.her{align-self:flex-start;background:linear-gradient(120deg,rgba(174,132,255,.2),rgba(255,255,255,.05));border:1px solid rgba(193,157,255,.32);border-bottom-left-radius:5px}
+.wb .wq{margin:0 0 6px;padding:4px 8px;border-left:2px solid rgba(255,208,170,.6);font:italic 12px/1.4 system-ui,sans-serif;color:#d9c3cf;white-space:pre-wrap}
+.wb .wm{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:3px;font:10px system-ui,sans-serif;color:#a898aa}
+.wb .wdel{border:0;background:none;color:#a898aa;font-size:14px;padding:0 2px}
+.wquote{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.05);border-left:3px solid #d99a70;font:italic 12px/1.4 system-ui,sans-serif;color:#d9c3cf}
+.wquote[hidden]{display:none}
+.wquote span{flex:1;max-height:56px;overflow:hidden;white-space:pre-wrap}
+.wquote button{border:0;background:none;color:#e9c9b8;font-size:17px;line-height:1;padding:0 2px}
+.wform{display:flex;gap:8px;align-items:flex-end}
+.wform textarea{flex:1;min-height:46px;max-height:110px;margin:0;resize:none}
+.wform .send{width:auto;margin:0;padding:12px 16px;border-radius:16px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#17121c;border:1px solid #b98c71;border-radius:999px;padding:10px 16px;color:#ffe4d0;font:12px system-ui,sans-serif;display:none;max-width:90%;text-align:center}
 @media(max-width:370px){main{padding-left:11px;padding-right:11px}.secondary{font-size:12px}.footer{font-size:12px}}
-@media(max-height:700px){.stage{padding-top:12px}.primary{padding:11px}.secondary{min-height:59px}}
+@media(max-height:700px){.stage{padding-top:12px}.primary{padding:11px}.secondary{min-height:48px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -80,16 +102,20 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <div class="pulse-line pulse-solo" id="pulseLine" aria-hidden="true">
 <canvas id="pulseCanvas"></canvas>
 </div></header>
-<section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание ↻</button><button class="mini" id="hide">Свернуть</button></div></article></section>
+<section class="stage"><article class="message" id="message" aria-live="polite"><div class="kind" id="kind"></div><div class="msgtext" id="msgtext"></div><div class="actions"><button class="mini" id="again">Ещё послание ↻</button><button class="mini" id="replyBtn" hidden>Ответить ↗</button><button class="mini" id="hide">Свернуть</button></div></article></section>
 <section class="controls">
 <button class="primary" id="openBoard"><span class="glyph">✧</span><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— оставить или перечитать следы —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
 <div class="grid">
-<button class="secondary" data-kind="warm"><span class="ico">☼</span><span id="lblWarm">Поймать<br>тепло</span></button>
-<button class="secondary" data-kind="play"><span class="ico">✿</span><span id="lblPlay">Поймать<br>улыбку</span></button>
-<button class="secondary" data-kind="magic"><span class="ico">☾</span><span id="lblMagic">Поймать<br>искорку</span></button>
+<button class="secondary" data-kind="warm"><span id="lblWarm">Поймать<br>тепло</span></button>
+<button class="secondary" data-kind="play"><span id="lblPlay">Поймать<br>улыбку</span></button>
+<button class="secondary" data-kind="magic"><span id="lblMagic">Поймать<br>искорку</span></button>
 </div>
 <div class="hint" id="btnHint"></div>
-<button class="board-btn" id="myPhrasesBtn" type="button">✎ Написать послания для неё</button>
+<div class="dock">
+<button class="dockbtn" id="openWhisper" type="button"><span id="whisperBtnText">Шёпот ветра</span><span class="badge" id="whisperBadge" hidden>0</span></button>
+<button class="dockbtn" id="myPhrasesBtn" type="button">✎ Написать послания</button>
+<button class="dockbtn soon" id="openHouse" type="button"><span id="houseBtnText">Наш дом</span><small id="houseSoon">скоро</small></button>
+</div>
 <div class="account"><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
 </section>
 </main>
@@ -118,6 +144,25 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
   <button id="loginBtn">Войти</button>
   <button id="authSwitch" type="button" style="margin-top:9px;background:transparent;border-color:rgba(255,190,145,.25)">Создать аккаунт</button>
   <div class="authhint" id="authHint">Регистрация открыта только для тебя.</div>
+ </div>
+</div>
+<section class="screen" id="whisperScreen">
+<div class="panel whisper-panel">
+ <div class="panel-head"><h2 id="whisperTitle">Шёпот ветра</h2><button class="close" id="closeWhisper" aria-label="Закрыть">×</button></div>
+ <p class="board-intro" id="whisperIntro">Здесь можно шептаться по мелочам. Не для вечной памяти, а чтобы просто быть рядом.</p>
+ <div class="whispers" id="whispers"></div>
+ <div class="wquote" id="wQuote" hidden><span id="wQuoteText"></span><button type="button" id="wQuoteX" aria-label="Убрать цитату">×</button></div>
+ <form class="wform" id="whisperForm">
+  <textarea id="whisperText" maxlength="500" rows="1" placeholder="Шепни что-нибудь…" required></textarea>
+  <button class="send" type="submit" id="whisperSend">Шепнуть</button>
+ </form>
+</div>
+</section>
+<div class="auth" id="houseAuth" style="display:none">
+ <div class="authbox">
+  <h2 id="houseTitle">Наш дом</h2>
+  <p id="houseText">Дом ещё строится. Совсем скоро сюда можно будет войти 🏡</p>
+  <button id="houseClose" type="button">Ждём с нетерпением</button>
  </div>
 </div>
 <div class="auth" id="phAuth" style="display:none">
@@ -174,17 +219,22 @@ function applyTexts(){
   if(T.loginPassword!==undefined)$("loginPassword").placeholder=T.loginPassword;
   if(T.inviteCode!==undefined)$("inviteCode").placeholder=T.inviteCode;
   set("logoutBtn","logoutButton");set("changePwBtn","changePasswordButton");
-  set("myPhrasesBtn","myPhrasesButton");set("phTitle","phrasesTitle");set("phDesc","phrasesDesc");
+  set("myPhrasesBtn","myPhrasesButton");set("whisperBtnText","whisperButton");set("houseBtnText","houseButton");set("houseSoon","houseSoon");set("whisperTitle","whisperTitle");set("whisperIntro","whisperIntro");set("houseTitle","houseTitle");set("houseText","houseText");set("whisperSend","whisperSend");set("replyBtn","replyButton");if(T.whisperPlaceholder!==undefined)$("whisperText").placeholder=T.whisperPlaceholder;set("phTitle","phrasesTitle");set("phDesc","phrasesDesc");
   set("pwTitle","pwTitle");set("pwDesc","pwDesc");
 }
 applyTexts();
 const treeSubNormal=$("treeSub").textContent,baseTitle=document.title;
 const boardIsOpen=()=>$("boardScreen").classList.contains("open");
-function setUnread(n){
- const b=$("treeBadge");b.hidden=!n;b.textContent=n>9?"9+":String(n);
- $("treeSub").textContent=n?t("treeSubNew","— на дереве есть новое —"):treeSubNormal;
- document.title=(n?"("+n+") ":"")+baseTitle;
+let unreadTree=0,unreadWhisper=0;
+function renderBadges(){
+ const b=$("treeBadge");b.hidden=!unreadTree;b.textContent=unreadTree>9?"9+":String(unreadTree);
+ $("treeSub").textContent=unreadTree?t("treeSubNew","— на дереве есть новое —"):treeSubNormal;
+ const w=$("whisperBadge");w.hidden=!unreadWhisper;w.textContent=unreadWhisper>9?"9+":String(unreadWhisper);
+ const total=unreadTree+unreadWhisper;
+ document.title=(total?"("+total+") ":"")+baseTitle;
 }
+function setUnread(n){unreadTree=n;renderBadges()}
+function setWhisperUnread(n){unreadWhisper=n;renderBadges()}
 async function markSeen(upTo){
  if(!upTo)return;
  try{await api("/posts/seen",{method:"POST",body:JSON.stringify({upTo})});setUnread(0)}catch(_){}
@@ -201,17 +251,18 @@ function fitMessage(){
  let size=parseFloat(getComputedStyle(el).fontSize);
  while(el.scrollHeight>el.clientHeight+1&&size>14){size-=1;el.style.fontSize=size+"px"}
 }
-const lastPhrase={warm:0,play:0,magic:0};
+const lastPhrase={warm:0,play:0,magic:0};let shownPhrase="";
 async function showMessage(kind){
  currentKind=kind;
  let text;
+ shownPhrase="";
  try{
   const q="?kind="+encodeURIComponent(kind)+(lastPhrase[kind]?"&exclude="+lastPhrase[kind]:"");
   const data=await api("/phrases/random"+q);
-  if(data.phrase){lastPhrase[kind]=data.phrase.id;text=data.phrase.text}
+  if(data.phrase){lastPhrase[kind]=data.phrase.id;text=data.phrase.text;shownPhrase=data.phrase.text}
   else text=t("phrasesEmpty","Здесь пока пусто, но совсем скоро появятся слова, написанные специально для тебя.");
  }catch(error){text=error.message}
- $("kind").textContent=titles[kind];$("msgtext").textContent=text;$("message").classList.add("show");fitMessage();
+ $("kind").textContent=titles[kind];$("msgtext").textContent=text;$("replyBtn").hidden=!shownPhrase;$("message").classList.add("show");fitMessage();
 }
 document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>showMessage(b.dataset.kind));
 $("again").onclick=()=>showMessage(currentKind);$("hide").onclick=()=>$("message").classList.remove("show");
@@ -285,8 +336,9 @@ $("noteForm").onsubmit=async e=>{
 };
 async function refreshPresence(){
  try{
-  const {users,unreadPosts}=await api("/presence");
+  const {users,unreadPosts,unreadWhispers}=await api("/presence");
   if(boardIsOpen()){if(unreadPosts>0){const maxId=await renderPosts();await markSeen(maxId)}}else setUnread(unreadPosts||0);
+  if(whisperIsOpen()){if(unreadWhispers>0){const wid=await renderWhispers(false);await markWhispersSeen(wid)}}else setWhisperUnread(unreadWhispers||0);
   const other=users.find(u=>u.id!==currentUser.id);
   const isOtherOnline=Boolean(other&&other.online);
   $("whoStatus").textContent=isOtherOnline?t("statusOnline","Вы на одной частоте · {name} онлайн").replace("{name}",other.displayName):t("statusOpen","Канал открыт · {name}").replace("{name}",currentUser.displayName);
@@ -415,6 +467,72 @@ async function heartbeat(){try{await api("/presence/heartbeat",{method:"POST",bo
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);heartbeat();presenceTimer=setInterval(async()=>{await heartbeat();await refreshPresence()},15000)}
 document.addEventListener("visibilitychange",()=>{if(currentUser&&!document.hidden)refreshPresence()});
 window.addEventListener("beforeunload",()=>{if(presenceTimer)clearInterval(presenceTimer)});
+// ---------- Шёпот ветра ----------
+const whisperIsOpen=()=>$("whisperScreen").classList.contains("open");
+let whisperQuote="";
+function setWhisperQuote(q){whisperQuote=q||"";$("wQuote").hidden=!whisperQuote;$("wQuoteText").textContent=whisperQuote}
+function whisperTime(iso){
+ const d=new Date(iso),now=new Date();
+ return d.toDateString()===now.toDateString()?d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+}
+async function renderWhispers(stick){
+ const root=$("whispers");
+ try{
+  const {whispers}=await api("/whispers");
+  const nearBottom=root.scrollHeight-root.scrollTop-root.clientHeight<90;
+  const frag=document.createDocumentFragment();
+  if(!whispers.length){const e=document.createElement("div");e.className="empty";e.textContent=t("whisperEmpty","Здесь пока тихо. Шепни ей что-нибудь первой.");frag.append(e)}
+  whispers.forEach(w=>{
+   const mine=w.authorId===currentUser.id;
+   const bubble=document.createElement("div");bubble.className="wb "+(mine?"me":"her");
+   if(w.quote){const q=document.createElement("div");q.className="wq";q.textContent=w.quote;bubble.append(q)}
+   const txt=document.createElement("div");txt.textContent=w.text;bubble.append(txt);
+   const meta=document.createElement("div");meta.className="wm";
+   const tm=document.createElement("span");tm.textContent=whisperTime(w.createdAt);meta.append(tm);
+   if(mine){
+    const del=document.createElement("button");del.type="button";del.className="wdel";del.textContent="×";del.setAttribute("aria-label","Удалить");
+    del.onclick=async()=>{
+     if(!confirm("Удалить этот шёпот?"))return;
+     try{await api("/whispers/"+w.id,{method:"DELETE"});await renderWhispers(false)}catch(error){toast(error.message)}
+    };
+    meta.append(del);
+   }
+   bubble.append(meta);frag.append(bubble);
+  });
+  root.replaceChildren(frag);
+  if(stick||nearBottom)root.scrollTop=root.scrollHeight;
+  return whispers.length?Math.max(...whispers.map(w=>w.id)):0;
+ }catch(error){toast(error.message);return 0}
+}
+async function markWhispersSeen(upTo){
+ if(!upTo)return;
+ try{await api("/whispers/seen",{method:"POST",body:JSON.stringify({upTo})});setWhisperUnread(0)}catch(_){}
+}
+async function openWhisperScreen(quote){
+ $("whisperScreen").classList.add("open");setWhisperQuote(quote);
+ const id=await renderWhispers(true);await markWhispersSeen(id);
+ $("whisperText").focus();
+}
+$("openWhisper").onclick=()=>openWhisperScreen("");
+$("closeWhisper").onclick=()=>$("whisperScreen").classList.remove("open");
+$("replyBtn").onclick=()=>openWhisperScreen(shownPhrase);
+$("wQuoteX").onclick=()=>setWhisperQuote("");
+$("whisperForm").onsubmit=async e=>{
+ e.preventDefault();
+ const text=$("whisperText").value.trim();if(!text||!currentUser)return;
+ try{
+  await api("/whispers",{method:"POST",body:JSON.stringify({text,quote:whisperQuote||undefined})});
+  $("whisperText").value="";setWhisperQuote("");
+  const id=await renderWhispers(true);await markWhispersSeen(id);
+ }catch(error){toast(error.message)}
+};
+$("whisperText").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey&&!window.matchMedia("(pointer:coarse)").matches){e.preventDefault();$("whisperForm").requestSubmit()}
+});
+// ---------- Наш дом (пока заглушка) ----------
+$("openHouse").onclick=()=>{$("houseAuth").style.display="flex"};
+$("houseClose").onclick=()=>{$("houseAuth").style.display="none"};
+
 $("logoutBtn").onclick=async()=>{
  try{await api("/auth/logout",{method:"POST",body:"{}"})}catch(_){}
  location.reload();
