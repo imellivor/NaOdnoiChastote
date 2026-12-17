@@ -90,6 +90,12 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .wform{display:flex;gap:8px;align-items:flex-end}
 .wform textarea{flex:1;min-height:46px;max-height:110px;margin:0;resize:none}
 .wform .send{width:auto;margin:0;padding:12px 16px;border-radius:16px}
+.newsdot{display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:#ffb27a;box-shadow:0 0 8px #ff9f6a;vertical-align:middle}
+.newsdot[hidden]{display:none}
+.news-item{padding:14px 14px 13px;margin-bottom:10px;border-radius:14px;background:linear-gradient(120deg,rgba(255,169,103,.09),rgba(255,255,255,.035));border:1px solid rgba(255,184,132,.24);border-left:3px solid #d99a70}
+.news-date{font:10px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d7c1ff;margin-bottom:5px}
+.news-title{font-size:18px;color:#ffd0aa;margin-bottom:7px}
+.news-text{font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#17121c;border:1px solid #b98c71;border-radius:999px;padding:10px 16px;color:#ffe4d0;font:12px system-ui,sans-serif;display:none;max-width:90%;text-align:center}
 @media(max-width:370px){main{padding-left:11px;padding-right:11px}.secondary{font-size:12px}.footer{font-size:12px}}
 @media(max-height:700px){.stage{padding-top:12px}.primary{padding:11px}.secondary{min-height:48px}}
@@ -116,7 +122,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <button class="dockbtn" id="myPhrasesBtn" type="button">✎ Написать послания</button>
 <button class="dockbtn soon" id="openHouse" type="button"><span id="houseBtnText">Наш дом</span><small id="houseSoon">скоро</small></button>
 </div>
-<div class="account"><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
+<div class="account"><button id="newsBtn" type="button"><span id="newsBtnText">✦ Что нового</span><i class="newsdot" id="newsDot" hidden></i></button><span>·</span><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
 </section>
 </main>
 
@@ -146,6 +152,13 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
   <div class="authhint" id="authHint">Регистрация открыта только для тебя.</div>
  </div>
 </div>
+<section class="screen" id="newsScreen">
+<div class="panel">
+ <div class="panel-head"><h2 id="newsTitle">Что нового</h2><button class="close" id="closeNews" aria-label="Закрыть">×</button></div>
+ <p class="board-intro" id="newsIntro">Здесь я рассказываю, что появилось на сайте.</p>
+ <div id="newsList"></div>
+</div>
+</section>
 <section class="screen" id="whisperScreen">
 <div class="panel whisper-panel">
  <div class="panel-head"><h2 id="whisperTitle">Шёпот ветра</h2><button class="close" id="closeWhisper" aria-label="Закрыть">×</button></div>
@@ -196,6 +209,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 </div>
 <div class="toast" id="toast"></div>
 <script src="texts.js"></script>
+<script src="news.js"></script>
 <script>
 const T=window.TEXTS||{};
 const t=(key,fallback)=>T[key]!==undefined?T[key]:fallback;
@@ -219,7 +233,7 @@ function applyTexts(){
   if(T.loginPassword!==undefined)$("loginPassword").placeholder=T.loginPassword;
   if(T.inviteCode!==undefined)$("inviteCode").placeholder=T.inviteCode;
   set("logoutBtn","logoutButton");set("changePwBtn","changePasswordButton");
-  set("myPhrasesBtn","myPhrasesButton");set("whisperBtnText","whisperButton");set("houseBtnText","houseButton");set("houseSoon","houseSoon");set("whisperTitle","whisperTitle");set("whisperIntro","whisperIntro");set("houseTitle","houseTitle");set("houseText","houseText");set("whisperSend","whisperSend");set("replyBtn","replyButton");if(T.whisperPlaceholder!==undefined)$("whisperText").placeholder=T.whisperPlaceholder;set("phTitle","phrasesTitle");set("phDesc","phrasesDesc");
+  set("myPhrasesBtn","myPhrasesButton");set("newsBtnText","newsButton");set("newsTitle","newsTitle");set("newsIntro","newsIntro");set("whisperBtnText","whisperButton");set("houseBtnText","houseButton");set("houseSoon","houseSoon");set("whisperTitle","whisperTitle");set("whisperIntro","whisperIntro");set("houseTitle","houseTitle");set("houseText","houseText");set("whisperSend","whisperSend");set("replyBtn","replyButton");if(T.whisperPlaceholder!==undefined)$("whisperText").placeholder=T.whisperPlaceholder;set("phTitle","phrasesTitle");set("phDesc","phrasesDesc");
   set("pwTitle","pwTitle");set("pwDesc","pwDesc");
 }
 applyTexts();
@@ -467,6 +481,29 @@ async function heartbeat(){try{await api("/presence/heartbeat",{method:"POST",bo
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);heartbeat();presenceTimer=setInterval(async()=>{await heartbeat();await refreshPresence()},15000)}
 document.addEventListener("visibilitychange",()=>{if(currentUser&&!document.hidden)refreshPresence()});
 window.addEventListener("beforeunload",()=>{if(presenceTimer)clearInterval(presenceTimer)});
+// ---------- Что нового ----------
+const NEWS=[...(Array.isArray(window.NEWS)?window.NEWS:[])].sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0));
+const newsMaxId=NEWS.length?Number(NEWS[0].id)||0:0;
+function newsSeenId(){try{return Number(localStorage.getItem("newsSeen"))||0}catch(_){return 0}}
+function refreshNewsDot(){$("newsDot").hidden=!(newsMaxId>newsSeenId())}
+refreshNewsDot();
+function renderNews(){
+ const root=$("newsList");root.textContent="";
+ if(!NEWS.length){const e=document.createElement("div");e.className="empty";e.textContent="Пока новостей нет.";root.append(e);return}
+ NEWS.forEach(n=>{
+  const card=document.createElement("article");card.className="news-item";
+  const d=document.createElement("div");d.className="news-date";d.textContent=n.date||"";
+  const ti=document.createElement("div");ti.className="news-title";ti.textContent=n.title||"";
+  const tx=document.createElement("div");tx.className="news-text";tx.textContent=n.text||"";
+  card.append(d,ti,tx);root.append(card);
+ });
+}
+$("newsBtn").onclick=()=>{
+ renderNews();$("newsScreen").classList.add("open");
+ try{localStorage.setItem("newsSeen",String(newsMaxId))}catch(_){}
+ refreshNewsDot();
+};
+$("closeNews").onclick=()=>$("newsScreen").classList.remove("open");
 // ---------- Шёпот ветра ----------
 const whisperIsOpen=()=>$("whisperScreen").classList.contains("open");
 let whisperQuote="";
