@@ -244,6 +244,23 @@ async function initDb() {
     "ALTER TABLE channel_users ADD COLUMN IF NOT EXISTS tree_seen_id BIGINT"
   );
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS channel_whispers (
+      id BIGSERIAL PRIMARY KEY,
+      author_id BIGINT NOT NULL
+        REFERENCES channel_users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL
+        CHECK (char_length(body) BETWEEN 1 AND 500),
+      quote TEXT
+        CHECK (quote IS NULL OR char_length(quote) BETWEEN 1 AND 600),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(
+    "ALTER TABLE channel_users ADD COLUMN IF NOT EXISTS whisper_seen_id BIGINT"
+  );
+
   // Один раз при обновлении: всё, что уже есть на дереве, считаем прочитанным.
   const seenInit = await pool.query(
     "SELECT 1 FROM channel_meta WHERE key = 'tree_seen_init'"
@@ -924,6 +941,116 @@ app.post("/api/posts/seen", requireAuth, async (req, res) => {
 });
 
 // ==========================================
+// 14.1. ШЁПОТ ВЕТРА (лёгкая переписка)
+// ==========================================
+
+// Последние 200 шёпотов, от старых к новым.
+app.get("/api/whispers", requireAuth, async (_req, res) => {
+  const result = await pool.query(`
+    SELECT w.id, w.author_id, u.display_name AS author_name,
+           w.body, w.quote, w.created_at
+    FROM channel_whispers w
+    JOIN channel_users u ON u.id = w.author_id
+    ORDER BY w.id DESC
+    LIMIT 200
+  `);
+
+  res.json({
+    whispers: result.rows.reverse().map((row) => ({
+      id: Number(row.id),
+      authorId: Number(row.author_id),
+      authorName: row.author_name,
+      text: row.body,
+      quote: row.quote,
+      createdAt: row.created_at
+    }))
+  });
+});
+
+// Шепнуть. quote необязателен: послание, на которое отвечаешь.
+app.post("/api/whispers", requireAuth, async (req, res) => {
+  const { text, quote } = req.body || {};
+
+  if (
+    typeof text !== "string" ||
+    !text.trim() ||
+    text.trim().length > 500
+  ) {
+    return res.status(400).json({
+      error: "Шёпот должен быть от 1 до 500 символов."
+    });
+  }
+
+  const cleanQuote =
+    typeof quote === "string" && quote.trim()
+      ? quote.trim().slice(0, 600)
+      : null;
+
+  const result = await pool.query(
+    `INSERT INTO channel_whispers (author_id, body, quote)
+     VALUES ($1, $2, $3)
+     RETURNING id, created_at`,
+    [req.session.user.id, text.trim(), cleanQuote]
+  );
+
+  res.status(201).json({
+    id: Number(result.rows[0].id),
+    createdAt: result.rows[0].created_at
+  });
+});
+
+// Отметить, что шёпоты прочитаны до номера upTo.
+app.post("/api/whispers/seen", requireAuth, async (req, res) => {
+  const upTo = Number(req.body?.upTo);
+
+  if (!Number.isSafeInteger(upTo) || upTo < 0) {
+    return res.status(400).json({
+      error: "Некорректный номер."
+    });
+  }
+
+  await pool.query(
+    `UPDATE channel_users
+     SET whisper_seen_id = GREATEST(
+       COALESCE(whisper_seen_id, 0),
+       LEAST($2::bigint, (SELECT COALESCE(MAX(id), 0) FROM channel_whispers))
+     )
+     WHERE id = $1`,
+    [req.session.user.id, upTo]
+  );
+
+  res.json({
+    ok: true
+  });
+});
+
+// Удалить свой шёпот.
+app.delete("/api/whispers/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "Некорректный номер."
+    });
+  }
+
+  const result = await pool.query(
+    "DELETE FROM channel_whispers WHERE id = $1 AND author_id = $2",
+    [id, req.session.user.id]
+  );
+
+  if (result.rowCount === 0) {
+    return res.status(404).json({
+      error: "Шёпот не найден."
+    });
+  }
+
+  res.json({
+    ok: true
+  });
+});
+
+// ==========================================
 // 15. ОБНОВЛЕНИЕ ПРИСУТСТВИЯ
 // ==========================================
 
@@ -953,6 +1080,16 @@ app.get("/api/presence", requireAuth, async (req, res) => {
     [req.session.user.id]
   );
 
+  const unreadWhispers = await pool.query(
+    `SELECT COUNT(*)::int AS n
+     FROM channel_whispers w
+     WHERE w.author_id <> $1
+       AND w.id > COALESCE(
+         (SELECT whisper_seen_id FROM channel_users WHERE id = $1), 0
+       )`,
+    [req.session.user.id]
+  );
+
   const result = await pool.query(`
     SELECT
       id,
@@ -967,6 +1104,7 @@ app.get("/api/presence", requireAuth, async (req, res) => {
 
   res.json({
     unreadPosts: unread.rows[0].n,
+    unreadWhispers: unreadWhispers.rows[0].n,
     users: result.rows.map((row) => ({
       id: Number(row.id),
       displayName: row.display_name,
