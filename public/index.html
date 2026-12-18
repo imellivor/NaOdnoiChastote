@@ -96,10 +96,8 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .news-date{font:10px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d7c1ff;margin-bottom:5px}
 .news-title{font-size:18px;color:#ffd0aa;margin-bottom:7px}
 .news-text{font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.cnt{display:block;margin-top:3px;font:11px system-ui,sans-serif;letter-spacing:.06em;color:#d8b8a8}
-.cnt:empty{display:none}
 .secondary .badge{top:-9px;right:6px;min-width:24px;height:22px;padding:0 6px;font:700 12px/22px system-ui,sans-serif}
-.kind{line-height:1.5}
+.kind{line-height:1.5;letter-spacing:.12em}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#17121c;border:1px solid #b98c71;border-radius:999px;padding:10px 16px;color:#ffe4d0;font:12px system-ui,sans-serif;display:none;max-width:90%;text-align:center}
 @media(max-width:370px){main{padding-left:11px;padding-right:11px}.secondary{font-size:12px}.footer{font-size:12px}}
 @media(max-height:700px){.stage{padding-top:12px}.primary{padding:11px}.secondary{min-height:48px}}
@@ -116,9 +114,9 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="controls">
 <button class="primary" id="openBoard"><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— наши зарубки на коре —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
 <div class="grid">
-<button class="secondary" data-kind="warm"><span id="lblWarm">Поймать<br>тепло</span><span class="cnt" id="cntWarm"></span><span class="badge" id="newWarm" hidden>+0</span></button>
-<button class="secondary" data-kind="play"><span id="lblPlay">Поймать<br>улыбку</span><span class="cnt" id="cntPlay"></span><span class="badge" id="newPlay" hidden>+0</span></button>
-<button class="secondary" data-kind="magic"><span id="lblMagic">Поймать<br>искорку</span><span class="cnt" id="cntMagic"></span><span class="badge" id="newMagic" hidden>+0</span></button>
+<button class="secondary" data-kind="warm"><span id="lblWarm">Поймать<br>тепло</span><span class="badge" id="newWarm" hidden>+0</span></button>
+<button class="secondary" data-kind="play"><span id="lblPlay">Поймать<br>улыбку</span><span class="badge" id="newPlay" hidden>+0</span></button>
+<button class="secondary" data-kind="magic"><span id="lblMagic">Поймать<br>искорку</span><span class="badge" id="newMagic" hidden>+0</span></button>
 </div>
 <div class="hint" id="btnHint"></div>
 <div class="dock">
@@ -266,8 +264,6 @@ let catchStats={warm:{caught:0,total:0,fresh:0},play:{caught:0,total:0,fresh:0},
 function renderCatchStats(){
  Object.keys(KIND_IDS).forEach(k=>{
   const s=catchStats[k]||{caught:0,total:0,fresh:0},id=KIND_IDS[k];
-  const done=s.total>0&&s.caught>=s.total;
-  $("cnt"+id).textContent=s.total>0?fill(done?t("counterDone","{caught} из {total} ✨"):t("counterText","{caught} из {total}"),s):"";
   const b=$("new"+id);b.hidden=!(s.fresh>0);b.textContent=fill(t("newPhrasesBadge","+{n}"),{n:s.fresh});
  });
 }
