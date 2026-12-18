@@ -234,6 +234,28 @@ async function initDb() {
   `);
 
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS channel_phrase_catches (
+      user_id BIGINT NOT NULL
+        REFERENCES channel_users(id) ON DELETE CASCADE,
+      phrase_id BIGINT NOT NULL
+        REFERENCES channel_phrases(id) ON DELETE CASCADE,
+      caught_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (user_id, phrase_id)
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS channel_phrase_seen (
+      user_id BIGINT NOT NULL
+        REFERENCES channel_users(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL
+        CHECK (kind IN ('warm', 'play', 'magic')),
+      seen_id BIGINT NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, kind)
+    )
+  `);
+
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS channel_meta (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
@@ -279,6 +301,28 @@ async function initDb() {
   }
 
   await seedPhrasesIfNeeded();
+
+  // Один раз при обновлении: все послания, которые уже есть, не считаем «новыми».
+  const seenPhrasesInit = await pool.query(
+    "SELECT 1 FROM channel_meta WHERE key = 'phrase_seen_init'"
+  );
+
+  if (seenPhrasesInit.rowCount === 0) {
+    await pool.query(`
+      INSERT INTO channel_phrase_seen (user_id, kind, seen_id)
+      SELECT u.id, k.kind,
+             COALESCE((SELECT MAX(p.id) FROM channel_phrases p
+                       WHERE p.kind = k.kind AND p.author_id <> u.id), 0)
+      FROM channel_users u
+      CROSS JOIN (VALUES ('warm'), ('play'), ('magic')) AS k(kind)
+      ON CONFLICT (user_id, kind) DO NOTHING
+    `);
+
+    await pool.query(`
+      INSERT INTO channel_meta (key, value) VALUES ('phrase_seen_init', 'yes')
+      ON CONFLICT (key) DO NOTHING
+    `);
+  }
 
   // ============================================================
   // ВРЕМЕННО: СБРОС ПАРОЛЯ.
@@ -699,7 +743,26 @@ app.post(
 // ==========================================
 // Каждая участница пишет свои фразы. Кнопки показывают фразы другой.
 
-// Случайная фраза другой участницы.
+// Счётчики по одному виду посланий: сколько написано для меня, сколько
+// я уже поймала и сколько новых появилось с тех пор, как я заглядывала.
+async function phraseStats(userId, kind) {
+  const r = await pool.query(
+    `SELECT COUNT(*)::int AS total,
+            COUNT(c.phrase_id)::int AS caught,
+            (COUNT(*) FILTER (WHERE p.id > COALESCE(s.seen_id, 0)))::int AS fresh
+     FROM channel_phrases p
+     LEFT JOIN channel_phrase_catches c
+       ON c.phrase_id = p.id AND c.user_id = $1
+     LEFT JOIN channel_phrase_seen s
+       ON s.user_id = $1 AND s.kind = p.kind
+     WHERE p.author_id <> $1 AND p.kind = $2`,
+    [userId, kind]
+  );
+
+  return r.rows[0];
+}
+
+// Случайная фраза другой участницы. Сначала те, что ещё не попадались.
 app.get("/api/phrases/random", requireAuth, async (req, res) => {
   const kind = String(req.query.kind || "");
 
@@ -711,21 +774,37 @@ app.get("/api/phrases/random", requireAuth, async (req, res) => {
 
   const userId = req.session.user.id;
   const exclude = Number(req.query.exclude);
-  const hasExclude = Number.isSafeInteger(exclude) && exclude > 0;
+  const excludeId = Number.isSafeInteger(exclude) && exclude > 0 ? exclude : null;
 
+  // 1) ещё не пойманные
   let result = await pool.query(
-    `SELECT id, body FROM channel_phrases
-     WHERE author_id <> $1 AND kind = $2
-       AND ($3::bigint IS NULL OR id <> $3::bigint)
+    `SELECT p.id, p.body, p.author_id FROM channel_phrases p
+     WHERE p.author_id <> $1 AND p.kind = $2
+       AND ($3::bigint IS NULL OR p.id <> $3::bigint)
+       AND NOT EXISTS (
+         SELECT 1 FROM channel_phrase_catches c
+         WHERE c.user_id = $1 AND c.phrase_id = p.id
+       )
      ORDER BY random() LIMIT 1`,
-    [userId, kind, hasExclude ? exclude : null]
+    [userId, kind, excludeId]
   );
 
-  // Если кроме только что показанной фразы других нет — показываем её же.
-  if (!result.rows[0] && hasExclude) {
+  // 2) все пойманы: любая, кроме только что показанной
+  if (!result.rows[0]) {
     result = await pool.query(
-      `SELECT id, body FROM channel_phrases
-       WHERE author_id <> $1 AND kind = $2
+      `SELECT p.id, p.body, p.author_id FROM channel_phrases p
+       WHERE p.author_id <> $1 AND p.kind = $2
+         AND ($3::bigint IS NULL OR p.id <> $3::bigint)
+       ORDER BY random() LIMIT 1`,
+      [userId, kind, excludeId]
+    );
+  }
+
+  // 3) осталась только та самая — показываем её же
+  if (!result.rows[0] && excludeId) {
+    result = await pool.query(
+      `SELECT p.id, p.body, p.author_id FROM channel_phrases p
+       WHERE p.author_id <> $1 AND p.kind = $2
        ORDER BY random() LIMIT 1`,
       [userId, kind]
     );
@@ -733,8 +812,45 @@ app.get("/api/phrases/random", requireAuth, async (req, res) => {
 
   const row = result.rows[0];
 
+  if (!row) {
+    return res.json({
+      phrase: null,
+      stats: await phraseStats(userId, kind)
+    });
+  }
+
+  // Отмечаем как пойманную (если раньше не попадалась).
+  const inserted = await pool.query(
+    `INSERT INTO channel_phrase_catches (user_id, phrase_id)
+     VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING phrase_id`,
+    [userId, row.id]
+  );
+
+  // Нажала на кнопку — значит, посмотрела список: новые больше не «новые».
+  await pool.query(
+    `INSERT INTO channel_phrase_seen (user_id, kind, seen_id)
+     VALUES ($1, $2, COALESCE(
+       (SELECT MAX(id) FROM channel_phrases WHERE kind = $2 AND author_id <> $1), 0))
+     ON CONFLICT (user_id, kind) DO UPDATE
+       SET seen_id = GREATEST(channel_phrase_seen.seen_id, EXCLUDED.seen_id)`,
+    [userId, kind]
+  );
+
+  // Порядковый номер послания среди посланий автора в этом блоке.
+  const num = await pool.query(
+    `SELECT COUNT(*)::int AS n FROM channel_phrases
+     WHERE author_id = $1 AND kind = $2 AND id <= $3`,
+    [row.author_id, kind, row.id]
+  );
+
   res.json({
-    phrase: row ? { id: Number(row.id), text: row.body } : null
+    phrase: {
+      id: Number(row.id),
+      text: row.body,
+      number: num.rows[0].n,
+      isNew: inserted.rowCount > 0
+    },
+    stats: await phraseStats(userId, kind)
   });
 });
 
@@ -1080,6 +1196,27 @@ app.get("/api/presence", requireAuth, async (req, res) => {
     [req.session.user.id]
   );
 
+  const catchRows = await pool.query(
+    `SELECT p.kind,
+            COUNT(*)::int AS total,
+            COUNT(c.phrase_id)::int AS caught,
+            (COUNT(*) FILTER (WHERE p.id > COALESCE(s.seen_id, 0)))::int AS fresh
+     FROM channel_phrases p
+     LEFT JOIN channel_phrase_catches c
+       ON c.phrase_id = p.id AND c.user_id = $1
+     LEFT JOIN channel_phrase_seen s
+       ON s.user_id = $1 AND s.kind = p.kind
+     WHERE p.author_id <> $1
+     GROUP BY p.kind`,
+    [req.session.user.id]
+  );
+
+  const catches = { warm: { total: 0, caught: 0, fresh: 0 }, play: { total: 0, caught: 0, fresh: 0 }, magic: { total: 0, caught: 0, fresh: 0 } };
+
+  for (const row of catchRows.rows) {
+    catches[row.kind] = { total: row.total, caught: row.caught, fresh: row.fresh };
+  }
+
   const unreadWhispers = await pool.query(
     `SELECT COUNT(*)::int AS n
      FROM channel_whispers w
@@ -1105,6 +1242,7 @@ app.get("/api/presence", requireAuth, async (req, res) => {
   res.json({
     unreadPosts: unread.rows[0].n,
     unreadWhispers: unreadWhispers.rows[0].n,
+    catches,
     users: result.rows.map((row) => ({
       id: Number(row.id),
       displayName: row.display_name,
