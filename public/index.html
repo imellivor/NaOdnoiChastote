@@ -25,7 +25,7 @@ header{text-align:center;text-shadow:0 2px 15px #000}h1{font-size:clamp(23px,6vw
 .primary:active,.secondary:active,.outline:active{transform:scale(.985)}
 .primary{display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,480px);margin:0 auto 10px;padding:14px 17px;border-radius:999px;font-size:clamp(19px,5vw,24px)}
 .primary .glyph{font:25px system-ui,sans-serif;color:var(--gold)}.primary small{display:block;color:#d8b8a8;font-size:12px;margin-top:3px;letter-spacing:.08em}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.secondary{min-height:54px;padding:10px 5px;border-radius:17px;font-size:14px;line-height:1.25}.ico{display:block;font-size:20px;margin-bottom:4px;color:#ffc18d}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.secondary{position:relative;min-height:54px;padding:10px 5px;border-radius:17px;font-size:14px;line-height:1.25}.ico{display:block;font-size:20px;margin-bottom:4px;color:#ffc18d}
 .reply-context{font:11px/1.4 system-ui,sans-serif;color:#c5a9d8;border-left:2px solid #b89aff;padding:5px 8px;margin-bottom:9px;overflow-wrap:anywhere}.hint{text-align:center;margin:12px 0 0;padding:0 6px;font:12px/1.5 system-ui,sans-serif;color:#f0d3c0;text-shadow:0 2px 10px #000}.hint:empty{display:none}.footer{text-align:center;margin:0 auto 9px;padding:0 3px;color:#f0c4a8;font-size:15px;letter-spacing:.06em;text-shadow:0 2px 12px #000;white-space:normal;max-width:100%}
 .account{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px;font:11px system-ui,sans-serif;color:#9d8a93}.account button{background:none;border:0;color:#cdaa98;text-decoration:underline;padding:8px 6px;font:inherit}.showpw{display:flex;align-items:center;justify-content:center;gap:7px;margin:-2px 0 12px;font:12px system-ui,sans-serif;color:#c7b5c3}.showpw input{width:auto;margin:0}
 .board-btn{display:block;margin:13px auto 0;padding:10px 18px;border:1px solid rgba(207,169,255,.55);border-radius:999px;background:rgba(13,10,23,.84);color:#e8d2ff;font-size:14px}
@@ -96,6 +96,10 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .news-date{font:10px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d7c1ff;margin-bottom:5px}
 .news-title{font-size:18px;color:#ffd0aa;margin-bottom:7px}
 .news-text{font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.cnt{display:block;margin-top:3px;font:11px system-ui,sans-serif;letter-spacing:.06em;color:#d8b8a8}
+.cnt:empty{display:none}
+.secondary .badge{top:-9px;right:6px;min-width:24px;height:22px;padding:0 6px;font:700 12px/22px system-ui,sans-serif}
+.kind{line-height:1.5}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#17121c;border:1px solid #b98c71;border-radius:999px;padding:10px 16px;color:#ffe4d0;font:12px system-ui,sans-serif;display:none;max-width:90%;text-align:center}
 @media(max-width:370px){main{padding-left:11px;padding-right:11px}.secondary{font-size:12px}.footer{font-size:12px}}
 @media(max-height:700px){.stage{padding-top:12px}.primary{padding:11px}.secondary{min-height:48px}}
@@ -112,14 +116,14 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="controls">
 <button class="primary" id="openBoard"><span><span id="treeTitle">Наше дерево</span><small id="treeSub">— наши зарубки на коре —</small></span><span class="badge" id="treeBadge" hidden>0</span></button>
 <div class="grid">
-<button class="secondary" data-kind="warm"><span id="lblWarm">Поймать<br>тепло</span></button>
-<button class="secondary" data-kind="play"><span id="lblPlay">Поймать<br>улыбку</span></button>
-<button class="secondary" data-kind="magic"><span id="lblMagic">Поймать<br>искорку</span></button>
+<button class="secondary" data-kind="warm"><span id="lblWarm">Поймать<br>тепло</span><span class="cnt" id="cntWarm"></span><span class="badge" id="newWarm" hidden>+0</span></button>
+<button class="secondary" data-kind="play"><span id="lblPlay">Поймать<br>улыбку</span><span class="cnt" id="cntPlay"></span><span class="badge" id="newPlay" hidden>+0</span></button>
+<button class="secondary" data-kind="magic"><span id="lblMagic">Поймать<br>искорку</span><span class="cnt" id="cntMagic"></span><span class="badge" id="newMagic" hidden>+0</span></button>
 </div>
 <div class="hint" id="btnHint"></div>
 <div class="dock">
 <button class="dockbtn" id="openWhisper" type="button"><span id="whisperBtnText">Шёпот ветра</span><span class="badge" id="whisperBadge" hidden>0</span></button>
-<button class="dockbtn" id="myPhrasesBtn" type="button">✎ Написать послания</button>
+<button class="dockbtn" id="myPhrasesBtn" type="button">Написать послание</button>
 <button class="dockbtn soon" id="openHouse" type="button"><span id="houseBtnText">Наш дом</span></button>
 </div>
 <div class="account"><button id="newsBtn" type="button"><span id="newsBtnText">✦ Что нового</span><i class="newsdot" id="newsDot" hidden></i></button><span>·</span><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
@@ -129,8 +133,8 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="screen" id="boardScreen">
 <div class="panel">
  <div class="panel-head"><h2 id="boardTitle">Наше дерево</h2><button class="close" id="closeBoard" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="boardIntro">Здесь мы вырезаем друг для друга слова, как ножом на коре. Всё, что вырезано, остаётся навсегда.</p>
- <button class="new-note" id="toggleForm">＋ Вырезать на коре</button>
+ <p class="board-intro" id="boardIntro"></p>
+ <button class="new-note" id="toggleForm">Вырезать на коре</button>
  <form class="formbox" id="noteForm">
   <textarea id="noteText" maxlength="1200" placeholder="Что хочется вырезать на нашем дереве…" required></textarea>
   <div class="form-actions"><button class="send" type="submit" id="sendBtn">Вырезать</button><button class="cancel" type="button" id="cancelForm">Отмена</button></div>
@@ -155,14 +159,14 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="screen" id="newsScreen">
 <div class="panel">
  <div class="panel-head"><h2 id="newsTitle">Что нового</h2><button class="close" id="closeNews" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="newsIntro">Здесь я делюсь с тобой новостями, что появилось на нашем сайте.</p>
+ <p class="board-intro" id="newsIntro">Здесь я делюсь с тобой новостями, что появилось на нашем сайте ♥</p>
  <div id="newsList"></div>
 </div>
 </section>
 <section class="screen" id="whisperScreen">
 <div class="panel whisper-panel">
  <div class="panel-head"><h2 id="whisperTitle">Шёпот ветра</h2><button class="close" id="closeWhisper" aria-label="Закрыть">×</button></div>
- <p class="board-intro" id="whisperIntro">Здесь можно шептаться по мелочам. Не для вечной памяти, а чтобы просто быть рядом.</p>
+ <p class="board-intro" id="whisperIntro"></p>
  <div class="whispers" id="whispers"></div>
  <div class="wquote" id="wQuote" hidden><span id="wQuoteText"></span><button type="button" id="wQuoteX" aria-label="Убрать цитату">×</button></div>
  <form class="wform" id="whisperForm">
@@ -181,7 +185,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <div class="auth" id="phAuth" style="display:none">
  <div class="authbox" style="width:min(100%,520px)">
   <h2 id="phTitle">Мои послания</h2>
-  <p id="phDesc">Эти послания увижу только я: они выпадут мне, когда я нажму «Поймать …». Выбери раздел, напиши и добавь.</p>
+  <p id="phDesc">Выбери раздел, напиши и добавь. Всё просто)</p>
   <div class="phtabs"><button type="button" class="phtab on" data-k="warm">Тепло</button><button type="button" class="phtab" data-k="play">Улыбка</button><button type="button" class="phtab" data-k="magic">Искорка</button></div>
   <div class="phlist" id="phList"></div>
   <textarea id="phText" maxlength="600" placeholder="Напиши послание…"></textarea>
@@ -256,17 +260,33 @@ function fitMessage(){
  while(el.scrollHeight>el.clientHeight+1&&size>14){size-=1;el.style.fontSize=size+"px"}
 }
 const lastPhrase={warm:0,play:0,magic:0};let shownPhrase="";
+const fill=(tpl,vars)=>String(tpl).replace(/\{(\w+)\}/g,(m,k)=>vars[k]!==undefined?vars[k]:m);
+const KIND_IDS={warm:"Warm",play:"Play",magic:"Magic"};
+let catchStats={warm:{caught:0,total:0,fresh:0},play:{caught:0,total:0,fresh:0},magic:{caught:0,total:0,fresh:0}};
+function renderCatchStats(){
+ Object.keys(KIND_IDS).forEach(k=>{
+  const s=catchStats[k]||{caught:0,total:0,fresh:0},id=KIND_IDS[k];
+  const done=s.total>0&&s.caught>=s.total;
+  $("cnt"+id).textContent=s.total>0?fill(done?t("counterDone","{caught} из {total} ✨"):t("counterText","{caught} из {total}"),s):"";
+  const b=$("new"+id);b.hidden=!(s.fresh>0);b.textContent=fill(t("newPhrasesBadge","+{n}"),{n:s.fresh});
+ });
+}
 async function showMessage(kind){
  currentKind=kind;
- let text;
+ let text,head=titles[kind];
  shownPhrase="";
  try{
   const q="?kind="+encodeURIComponent(kind)+(lastPhrase[kind]?"&exclude="+lastPhrase[kind]:"");
   const data=await api("/phrases/random"+q);
-  if(data.phrase){lastPhrase[kind]=data.phrase.id;text=data.phrase.text;shownPhrase=data.phrase.text}
+  if(data.stats){catchStats[kind]=data.stats;renderCatchStats()}
+  if(data.phrase){
+   lastPhrase[kind]=data.phrase.id;text=data.phrase.text;shownPhrase=data.phrase.text;
+   head=fill(t("catchLine","{title} · №{num} · {caught} из {total}"),{title:titles[kind],num:data.phrase.number,caught:data.stats.caught,total:data.stats.total});
+   if(!data.phrase.isNew)head+=t("catchRepeat"," · уже ловила");
+  }
   else text=t("phrasesEmpty","Здесь пока пусто, но совсем скоро появятся слова, написанные специально для тебя.");
  }catch(error){text=error.message}
- $("kind").textContent=titles[kind];$("msgtext").textContent=text;$("replyBtn").hidden=!shownPhrase;$("message").classList.add("show");fitMessage();
+ $("kind").textContent=head;$("msgtext").textContent=text;$("replyBtn").hidden=!shownPhrase;$("message").classList.add("show");fitMessage();
 }
 document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>showMessage(b.dataset.kind));
 $("again").onclick=()=>showMessage(currentKind);$("hide").onclick=()=>$("message").classList.remove("show");
@@ -318,7 +338,7 @@ async function renderPosts(){
   [...posts].sort((a,b)=>b.id-a.id).forEach(p=>{
    const card=document.createElement("article");card.className="post"+(p.authorId===currentUser.id?"":" her");
    const meta=document.createElement("div");meta.className="post-meta";
-   const who=document.createElement("span");who.textContent=(p.authorId===currentUser.id?t("postMine","ЗАРУБКА · "):t("postTheirs","ЗАРУБКА · "))+p.authorName;
+   const who=document.createElement("span");who.textContent=(p.authorId===currentUser.id?t("postMine","♥ · "):t("postTheirs","♥ · "))+p.authorName;
    const date=document.createElement("time");date.textContent=new Date(p.createdAt).toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"});
    meta.append(who,date);
    if(p.replyToText){const quote=document.createElement("div");quote.className="reply-context";quote.textContent=t("replyToLabel","В ответ на: ")+p.replyToText;card.append(quote)}
@@ -328,10 +348,10 @@ async function renderPosts(){
   root.replaceChildren(frag);return Math.max(...posts.map(p=>p.id));
  }catch(error){toast(error.message);return 0}
 }
-$("openBoard").onclick=async()=>{$("boardScreen").classList.add("open");$("noteForm").classList.remove("open");$("toggleForm").textContent=t("newNote","＋ Вырезать на коре");const maxId=await renderPosts();await markSeen(maxId)};
+$("openBoard").onclick=async()=>{$("boardScreen").classList.add("open");$("noteForm").classList.remove("open");$("toggleForm").textContent=t("newNote","Вырезать на коре");const maxId=await renderPosts();await markSeen(maxId)};
 $("closeBoard").onclick=()=>$("boardScreen").classList.remove("open");
-$("toggleForm").onclick=()=>{const f=$("noteForm");const opening=!f.classList.contains("open");f.classList.toggle("open",opening);$("toggleForm").textContent=opening?t("hideForm","− Скрыть форму"):t("newNote","＋ Вырезать на коре");if(opening)$("noteText").focus()};
-function closeForm(){$("noteForm").classList.remove("open");$("toggleForm").textContent=t("newNote","＋ Вырезать на коре");$("noteText").value=""}
+$("toggleForm").onclick=()=>{const f=$("noteForm");const opening=!f.classList.contains("open");f.classList.toggle("open",opening);$("toggleForm").textContent=opening?t("hideForm","Скрыть форму"):t("newNote","Вырезать на коре");if(opening)$("noteText").focus()};
+function closeForm(){$("noteForm").classList.remove("open");$("toggleForm").textContent=t("newNote","Вырезать на коре");$("noteText").value=""}
 $("cancelForm").onclick=closeForm;
 $("noteForm").onsubmit=async e=>{
  e.preventDefault();const text=$("noteText").value.trim();if(!text||!currentUser)return;
@@ -340,7 +360,8 @@ $("noteForm").onsubmit=async e=>{
 };
 async function refreshPresence(){
  try{
-  const {users,unreadPosts,unreadWhispers}=await api("/presence");
+  const {users,unreadPosts,unreadWhispers,catches}=await api("/presence");
+  if(catches){catchStats=catches;renderCatchStats()}
   if(boardIsOpen()){if(unreadPosts>0){const maxId=await renderPosts();await markSeen(maxId)}}else setUnread(unreadPosts||0);
   if(whisperIsOpen()){if(unreadWhispers>0){const wid=await renderWhispers(false);await markWhispersSeen(wid)}}else setWhisperUnread(unreadWhispers||0);
   const other=users.find(u=>u.id!==currentUser.id);

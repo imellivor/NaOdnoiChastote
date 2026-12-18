@@ -130,6 +130,16 @@ window.TEXTS = {
   confirmDeleteWhisper: "Удалить этот шёпот?",
   confirmDeleteAccount: "Удалить аккаунт навсегда вместе с его посланиями? Это нельзя отменить.",
 
+  // ---------- Счётчики пойманных посланий ----------
+  // {caught} — сколько уже поймано, {total} — сколько всего написано для тебя,
+  // {num} — номер послания в блоке, {title} — заголовок («ПОЙМАНО ТЕПЛО»),
+  // {n} — сколько новых появилось.
+  counterText: "{caught} из {total}",
+  counterDone: "{caught} из {total} ✨",
+  catchLine: "{title} · №{num} · {caught} из {total}",
+  catchRepeat: " · уже ловила",
+  newPhrasesBadge: "+{n}",
+
   // ---------- Заголовки над посланиями ----------
   titles: {
     random: "ВХОДЯЩЕЕ ПОСЛАНИЕ",
