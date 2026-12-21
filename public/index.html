@@ -98,6 +98,31 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .news-text{font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .secondary .badge{top:-9px;right:6px;min-width:24px;height:22px;padding:0 6px;font:700 12px/22px system-ui,sans-serif}
 .kind{line-height:1.5;letter-spacing:.12em}
+.writebar{display:block;width:100%;margin-top:8px;min-height:38px;padding:8px 10px;border:1px solid rgba(207,169,255,.45);border-radius:14px;background:rgba(13,10,23,.8);color:#e8d2ff;font-size:13px}
+.writebar:active{transform:scale(.99)}
+.dockbtn.fire{border-color:rgba(255,170,100,.65);color:#ffd9b8;background:linear-gradient(160deg,rgba(60,26,14,.9),rgba(18,12,24,.9));box-shadow:0 0 16px rgba(255,130,50,.18)}
+.fire-stage{display:block;width:100%;height:150px;margin:14px 0 0;border-radius:16px;background:radial-gradient(ellipse at 50% 100%,rgba(90,35,12,.55),rgba(8,6,14,.95) 70%);border:1px solid rgba(255,150,80,.25)}
+.fire-tabs{display:flex;gap:6px;margin:6px 0 12px}
+.fire-tabs button{position:relative;flex:1;padding:11px 6px;border-radius:14px;border:1px solid rgba(255,184,132,.3);background:transparent;color:#d9c4cf;font:13px system-ui,sans-serif}
+.fire-tabs button.on{background:linear-gradient(105deg,rgba(120,70,40,.75),rgba(70,50,110,.75));border-color:rgba(255,184,132,.75);color:#fff1e6}
+.fire-tabs .badge{top:-8px;right:8px;min-width:22px;height:22px;padding:0 6px;font:700 12px/22px system-ui,sans-serif}
+#fireText{min-height:140px;margin-bottom:10px}
+#fireText.throwing{animation:throwin .7s ease-in forwards}
+@keyframes throwin{to{transform:translateY(-160px) scale(.4);opacity:0;filter:brightness(2) sepia(1)}}
+.fire-sub{margin:20px 2px 10px;font:11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d7c1ff;font-weight:400}
+.letter{max-height:700px;margin-bottom:10px;padding:13px 14px;border-radius:14px;background:linear-gradient(120deg,rgba(255,130,60,.08),rgba(255,255,255,.03));border:1px solid rgba(255,150,80,.28);border-left:3px solid #e0763a}
+.letter.ash{background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.1);border-left-color:#6a6068;color:#8d8189}
+.letter-meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;font:10px system-ui,sans-serif;letter-spacing:.09em;color:#e7b690}
+.letter.ash .letter-meta{color:#8d8189}
+.letter-body{font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.letter-state{margin-top:6px;font:12px system-ui,sans-serif;color:#b59d94}
+.letter-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mini.hot{border-color:rgba(255,130,60,.6);color:#ffc89a}
+.letter.burning{overflow:hidden;animation:burn 1.5s ease-in forwards}
+@keyframes burn{0%{max-height:700px;filter:none;transform:none;opacity:1}
+ 25%{filter:sepia(1) saturate(4) brightness(1.15);box-shadow:0 0 22px 4px rgba(255,140,40,.7)}
+ 55%{filter:sepia(1) brightness(.45) contrast(1.4);transform:scale(.97) rotate(-.6deg);box-shadow:0 0 30px 6px rgba(255,90,20,.8)}
+ 100%{max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0;filter:brightness(0);transform:scale(.7) translateY(30px) rotate(2deg);opacity:0}}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#17121c;border:1px solid #b98c71;border-radius:999px;padding:10px 16px;color:#ffe4d0;font:12px system-ui,sans-serif;display:none;max-width:90%;text-align:center}
 @media(max-width:370px){main{padding-left:11px;padding-right:11px}.secondary{font-size:12px}.footer{font-size:12px}}
 @media(max-height:700px){.stage{padding-top:12px}.primary{padding:11px}.secondary{min-height:48px}}
@@ -119,9 +144,10 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <button class="secondary" data-kind="magic"><span id="lblMagic">Поймать<br>искорку</span><span class="badge" id="newMagic" hidden>+0</span></button>
 </div>
 <div class="hint" id="btnHint"></div>
+<button class="writebar" id="myPhrasesBtn" type="button">Написать послание</button>
 <div class="dock">
 <button class="dockbtn" id="openWhisper" type="button"><span id="whisperBtnText">Шёпот ветра</span><span class="badge" id="whisperBadge" hidden>0</span></button>
-<button class="dockbtn" id="myPhrasesBtn" type="button">Написать послание</button>
+<button class="dockbtn fire" id="openFire" type="button"><span id="fireBtnText">Костёр</span><span class="badge" id="fireBadge" hidden>0</span></button>
 <button class="dockbtn soon" id="openHouse" type="button"><span id="houseBtnText">Наш дом</span></button>
 </div>
 <div class="account"><button id="newsBtn" type="button"><span id="newsBtnText">✦ Что нового</span><i class="newsdot" id="newsDot" hidden></i></button><span>·</span><button id="changePwBtn" type="button">Сменить пароль</button><span>·</span><button id="logoutBtn" type="button">Выйти</button></div>
@@ -159,6 +185,22 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
  <div class="panel-head"><h2 id="newsTitle">Что нового</h2><button class="close" id="closeNews" aria-label="Закрыть">×</button></div>
  <p class="board-intro" id="newsIntro">Здесь я делюсь с тобой новостями, что появилось на нашем сайте ♥</p>
  <div id="newsList"></div>
+</div>
+</section>
+<section class="screen" id="fireScreen">
+<div class="panel fire-panel">
+ <div class="panel-head"><h2 id="fireTitle">Костёр</h2><button class="close" id="closeFire" aria-label="Закрыть">×</button></div>
+ <canvas class="fire-stage" id="fireCanvas" aria-hidden="true"></canvas>
+ <p class="board-intro" id="fireIntro">Здесь можно выговориться про всё, что бесит, злит или обидно. Письмо уйдёт в огонь, а вторая сожжёт его, не споря и не отвечая. Вернуть или удалить своё письмо нельзя.</p>
+ <div class="fire-tabs"><button type="button" class="on" id="ftWrite">Написать</button><button type="button" id="ftBurn"><span id="ftBurnText">Сжечь письма</span><span id="fireTabCount"></span><span class="badge" id="fireTabBadge" hidden>0</span></button></div>
+ <div id="fireWrite">
+  <textarea id="fireText" maxlength="2000" placeholder="Пиши всё, что накопилось. Можно грубо, можно сумбурно, здесь можно всё…"></textarea>
+  <button class="new-note" id="fireThrow" type="button">Бросить в костёр</button>
+  <h3 class="fire-sub" id="fireMineTitle">Мои письма</h3>
+  <div id="fireMine"></div>
+ </div>
+ <div id="fireBurn" hidden><div id="fireIncoming"></div></div>
+ <p class="authhint" id="fireSupport">Если по-настоящему тяжело, а не просто бесит, скажи об этом словами или шепни.</p>
 </div>
 </section>
 <section class="screen" id="whisperScreen">
@@ -223,24 +265,27 @@ function applyTexts(){
   const set=(id,key)=>{const el=$(id);if(el&&T[key]!==undefined)el.textContent=T[key]};
   const lines=(id,key)=>{const el=$(id);if(el&&T[key]!==undefined)setLines(el,T[key])};
   const ph=(id,key)=>{const el=$(id);if(el&&T[key]!==undefined)el.placeholder=T[key]};
-  [["ttl","title"],["whoStatus","statusIdle"],["btnHint","buttonsHint"],["treeTitle","treeTitle"],["treeSub","treeSub"],["again","againButton"],["replyBtn","replyButton"],["hide","hideButton"],["boardTitle","boardTitle"],["boardIntro","boardIntro"],["boardHint","boardHint"],["toggleForm","newNote"],["sendBtn","sendButton"],["cancelForm","cancelButton"],["whisperBtnText","whisperButton"],["myPhrasesBtn","myPhrasesButton"],["houseBtnText","houseButton"],["newsBtnText","newsButton"],["changePwBtn","changePasswordButton"],["logoutBtn","logoutButton"],["newsTitle","newsTitle"],["newsIntro","newsIntro"],["whisperTitle","whisperTitle"],["whisperIntro","whisperIntro"],["whisperSend","whisperSend"],["houseTitle","houseTitle"],["houseText","houseText"],["houseClose","houseClose"],["phTitle","phrasesTitle"],["phDesc","phrasesDesc"],["phAdd","phraseAddButton"],["phClose","doneButton"],["pwTitle","pwTitle"],["pwDesc","pwDesc"],["pwShowLabel","pwShowLabel"],["pwSave","pwSaveButton"],["pwCancel","cancelButton"],["delSummary","delSummary"],["delText","delText"],["delBtn","delButton"],["authTitle","authLoginTitle"],["authDescription","authLoginDesc"],["authHint","authLoginHint"],["loginBtn","loginButton"],["authSwitch","switchToRegister"]].forEach(([id,key])=>set(id,key));
+  [["ttl","title"],["whoStatus","statusIdle"],["btnHint","buttonsHint"],["treeTitle","treeTitle"],["treeSub","treeSub"],["again","againButton"],["replyBtn","replyButton"],["hide","hideButton"],["boardTitle","boardTitle"],["boardIntro","boardIntro"],["boardHint","boardHint"],["toggleForm","newNote"],["sendBtn","sendButton"],["cancelForm","cancelButton"],["whisperBtnText","whisperButton"],["myPhrasesBtn","myPhrasesButton"],["houseBtnText","houseButton"],["newsBtnText","newsButton"],["changePwBtn","changePasswordButton"],["logoutBtn","logoutButton"],["newsTitle","newsTitle"],["newsIntro","newsIntro"],["whisperTitle","whisperTitle"],["whisperIntro","whisperIntro"],["whisperSend","whisperSend"],["houseTitle","houseTitle"],["houseText","houseText"],["houseClose","houseClose"],["phTitle","phrasesTitle"],["phDesc","phrasesDesc"],["phAdd","phraseAddButton"],["phClose","doneButton"],["pwTitle","pwTitle"],["pwDesc","pwDesc"],["pwShowLabel","pwShowLabel"],["pwSave","pwSaveButton"],["pwCancel","cancelButton"],["delSummary","delSummary"],["delText","delText"],["delBtn","delButton"],["authTitle","authLoginTitle"],["authDescription","authLoginDesc"],["authHint","authLoginHint"],["loginBtn","loginButton"],["authSwitch","switchToRegister"],["fireBtnText","fireButton"],["fireTitle","fireTitle"],["fireIntro","fireIntro"],["ftWrite","fireTabWrite"],["ftBurnText","fireTabBurn"],["fireThrow","fireThrow"],["fireMineTitle","fireMineTitle"],["fireSupport","fireSupport"]].forEach(([id,key])=>set(id,key));
   [["lblWarm","buttonWarm"],["lblPlay","buttonPlay"],["lblMagic","buttonMagic"]].forEach(([id,key])=>lines(id,key));
-  [["noteText","boardPlaceholder"],["loginName","loginName"],["loginPassword","loginPassword"],["inviteCode","inviteCode"],["whisperText","whisperPlaceholder"],["phText","phrasePlaceholder"],["pwNew","pwNewPlaceholder"],["pwCode","inviteCode"],["delName","delNamePlaceholder"],["delCode","inviteCode"]].forEach(([id,key])=>ph(id,key));
+  [["noteText","boardPlaceholder"],["loginName","loginName"],["loginPassword","loginPassword"],["inviteCode","inviteCode"],["whisperText","whisperPlaceholder"],["phText","phrasePlaceholder"],["pwNew","pwNewPlaceholder"],["pwCode","inviteCode"],["delName","delNamePlaceholder"],["delCode","inviteCode"],["fireText","firePlaceholder"]].forEach(([id,key])=>ph(id,key));
   if(T.title)document.title=T.title;
 }
 applyTexts();
 const treeSubNormal=$("treeSub").textContent,baseTitle=document.title;
 const boardIsOpen=()=>$("boardScreen").classList.contains("open");
-let unreadTree=0,unreadWhisper=0;
+let unreadTree=0,unreadWhisper=0,unreadFire=0;
 function renderBadges(){
  const b=$("treeBadge");b.hidden=!unreadTree;b.textContent=unreadTree>9?"9+":String(unreadTree);
  $("treeSub").textContent=unreadTree?t("treeSubNew","— на дереве новая зарубка —"):treeSubNormal;
  const w=$("whisperBadge");w.hidden=!unreadWhisper;w.textContent=unreadWhisper>9?"9+":String(unreadWhisper);
- const total=unreadTree+unreadWhisper;
+ const f=$("fireBadge"),ft=$("fireTabBadge");
+ [f,ft].forEach(x=>{x.hidden=!unreadFire;x.textContent=unreadFire>9?"9+":String(unreadFire)});
+ const total=unreadTree+unreadWhisper+unreadFire;
  document.title=(total?"("+total+") ":"")+baseTitle;
 }
 function setUnread(n){unreadTree=n;renderBadges()}
 function setWhisperUnread(n){unreadWhisper=n;renderBadges()}
+function setFireUnread(n){unreadFire=n;renderBadges()}
 async function markSeen(upTo){
  if(!upTo)return;
  try{await api("/posts/seen",{method:"POST",body:JSON.stringify({upTo})});setUnread(0)}catch(_){}
@@ -356,10 +401,11 @@ $("noteForm").onsubmit=async e=>{
 };
 async function refreshPresence(){
  try{
-  const {users,unreadPosts,unreadWhispers,catches}=await api("/presence");
+  const {users,unreadPosts,unreadWhispers,unreadFire:fireNew,catches}=await api("/presence");
   if(catches){catchStats=catches;renderCatchStats()}
   if(boardIsOpen()){if(unreadPosts>0){const maxId=await renderPosts();await markSeen(maxId)}}else setUnread(unreadPosts||0);
   if(whisperIsOpen()){if(unreadWhispers>0){const wid=await renderWhispers(false);await markWhispersSeen(wid)}}else setWhisperUnread(unreadWhispers||0);
+  if(fireIsOpen()){if(fireNew>0){if(fireTab==="burn")await loadIncoming();else setFireUnread(fireNew)}}else setFireUnread(fireNew||0);
   const other=users.find(u=>u.id!==currentUser.id);
   const isOtherOnline=Boolean(other&&other.online);
   $("whoStatus").textContent=isOtherOnline?t("statusOnline","Мы на одной частоте · {name} рядом ♥").replace("{name}",other.displayName):t("statusOpen","На связи · {name}").replace("{name}",currentUser.displayName);
@@ -511,6 +557,118 @@ $("newsBtn").onclick=()=>{
  refreshNewsDot();
 };
 $("closeNews").onclick=()=>$("newsScreen").classList.remove("open");
+// ---------- Костёр ----------
+const fireFx=(function(){
+ const c=$("fireCanvas"),ctx=c.getContext("2d");
+ let w=0,h=0,run=false,boost=0,parts=[],last=0,raf=0;
+ const calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function size(){const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);w=Math.max(1,r.width);h=Math.max(1,r.height);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+ function emit(n){for(let i=0;i<n;i++)parts.push({x:w/2+(Math.random()-.5)*w*.16,y:h-22,vx:(Math.random()-.5)*16,vy:-(38+Math.random()*58)*(1+boost*.35),life:0,max:.8+Math.random()*.9,size:9+Math.random()*15,ember:Math.random()<.16})}
+ function logs(){
+  ctx.save();ctx.translate(w/2,h-14);
+  [-.32,.32].forEach(a=>{ctx.save();ctx.rotate(a);const g=ctx.createLinearGradient(0,-8,0,8);g.addColorStop(0,"#3a2416");g.addColorStop(1,"#1a0f09");ctx.fillStyle=g;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-w*.17,-7,w*.34,14,7);else ctx.rect(-w*.17,-7,w*.34,14);ctx.fill();ctx.restore()});
+  ctx.restore();
+ }
+ function draw(dt){
+  ctx.clearRect(0,0,w,h);
+  const gl=ctx.createRadialGradient(w/2,h-20,4,w/2,h-20,w*.5);gl.addColorStop(0,"rgba(255,140,50,"+(.45+boost*.12)+")");gl.addColorStop(1,"rgba(255,90,20,0)");ctx.fillStyle=gl;ctx.fillRect(0,0,w,h);
+  logs();
+  boost=Math.max(0,boost-dt*1.4);
+  emit(Math.round((70+boost*160)*dt+Math.random()));
+  ctx.globalCompositeOperation="lighter";
+  parts=parts.filter(p=>p.life<p.max);
+  parts.forEach(p=>{
+   p.life+=dt;p.x+=p.vx*dt+Math.sin(p.life*7+p.y)*.35;p.y+=p.vy*dt;p.vy*=.992;const k=p.life/p.max;
+   if(p.ember){ctx.fillStyle="rgba(255,"+(180-k*90|0)+",60,"+(1-k)+")";ctx.beginPath();ctx.arc(p.x,p.y,1.3+(1-k)*1.2,0,6.3);ctx.fill();return}
+   const r=p.size*(1-k*.75),a=(1-k)*.55,col=k<.3?[255,215,120]:k<.65?[255,140,40]:[220,60,20];
+   const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+   g.addColorStop(0,"rgba("+col[0]+","+col[1]+","+col[2]+","+a+")");g.addColorStop(1,"rgba("+col[0]+","+col[1]+","+col[2]+",0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.3);ctx.fill();
+  });
+  ctx.globalCompositeOperation="source-over";
+ }
+ function loop(ts){if(!run)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;draw(dt)}
+ window.addEventListener("resize",()=>{if(run)size()});
+ return{
+  start(){if(run)return;size();parts=[];last=0;
+   if(calm){for(let i=0;i<90;i++){emit(1);const p=parts[parts.length-1];p.life=Math.random()*p.max*.7;p.y-=p.life*40}draw(.016);return}
+   run=true;requestAnimationFrame(loop)},
+  stop(){run=false;cancelAnimationFrame(raf)},
+  burst(){boost=Math.min(3,boost+2)}
+ };
+})();
+const fireIsOpen=()=>$("fireScreen").classList.contains("open");
+let fireTab="write";
+const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const fireDate=iso=>new Date(iso).toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+function setFireTab(tab){
+ fireTab=tab;
+ $("ftWrite").classList.toggle("on",tab==="write");$("ftBurn").classList.toggle("on",tab==="burn");
+ $("fireWrite").hidden=tab!=="write";$("fireBurn").hidden=tab!=="burn";
+ if(tab==="write")loadMine();else loadIncoming();
+}
+async function loadMine(){
+ const root=$("fireMine");
+ try{
+  const {letters}=await api("/fire/mine");
+  root.textContent="";
+  if(!letters.length){root.append(mk("div","empty",t("fireMineEmpty","Пока ничего не написано.")));return}
+  letters.forEach(l=>{
+   const card=mk("article","letter"+(l.burned?" ash":""));
+   const meta=mk("div","letter-meta");meta.append(mk("span","",fireDate(l.createdAt)));
+   card.append(meta);
+   if(l.burned)card.append(mk("div","letter-body",t("fireBurnedMine","🔥 сожжено")));
+   else{card.append(mk("div","letter-body",l.text));card.append(mk("div","letter-state",t("fireWaiting","ждёт, когда его сожгут")))}
+   root.append(card);
+  });
+ }catch(error){toast(error.message)}
+}
+function incomingCard(l){
+ const card=mk("article","letter");
+ const meta=mk("div","letter-meta");meta.append(mk("span","","✉ "+t("fireSealed","Запечатанное письмо")),mk("time","",fireDate(l.createdAt)));
+ const body=mk("div","letter-body");body.hidden=true;
+ const row=mk("div","letter-actions");
+ const read=mk("button","mini",t("fireRead","Прочитать")),burnUnread=mk("button","mini hot",t("fireBurnUnread","Сжечь, не читая"));
+ const burn=mk("button","mini hot",t("fireBurnButton","Сжечь")),hide=mk("button","mini",t("fireHide","Свернуть"));
+ [read,burnUnread,burn,hide].forEach(b=>b.type="button");burn.hidden=true;hide.hidden=true;
+ read.onclick=async()=>{try{const d=await api("/fire/"+l.id);body.textContent=d.text;body.hidden=false;read.hidden=true;burnUnread.hidden=true;burn.hidden=false;hide.hidden=false}catch(error){toast(error.message)}};
+ hide.onclick=()=>{body.hidden=true;body.textContent="";read.hidden=false;burnUnread.hidden=false;burn.hidden=true;hide.hidden=true};
+ const doBurn=async()=>{
+  try{
+   await api("/fire/"+l.id+"/burn",{method:"POST",body:"{}"});
+   card.classList.add("burning");fireFx.burst();toast(t("fireBurnedToast","Сожжено. Пепел развеян 🔥"));
+   setTimeout(()=>{card.remove();const left=$("fireIncoming").children.length;$("fireTabCount").textContent=left?" · "+left:"";if(!left)$("fireIncoming").append(mk("div","empty",t("fireIncomingEmpty","Писем для сожжения нет. Тихо и спокойно ✨")))},1500);
+  }catch(error){toast(error.message)}
+ };
+ burn.onclick=doBurn;burnUnread.onclick=doBurn;
+ row.append(read,burnUnread,burn,hide);card.append(meta,body,row);return card;
+}
+async function loadIncoming(){
+ const root=$("fireIncoming");
+ try{
+  const {letters}=await api("/fire/incoming");
+  root.textContent="";
+  $("fireTabCount").textContent=letters.length?" · "+letters.length:"";
+  if(!letters.length){root.append(mk("div","empty",t("fireIncomingEmpty","Писем для сожжения нет. Тихо и спокойно ✨")));return}
+  letters.forEach(l=>root.append(incomingCard(l)));
+  const maxId=Math.max(...letters.map(x=>x.id));
+  try{await api("/fire/seen",{method:"POST",body:JSON.stringify({upTo:maxId})});setFireUnread(0)}catch(_){}
+ }catch(error){toast(error.message)}
+}
+$("openFire").onclick=()=>{$("fireScreen").classList.add("open");fireFx.start();setFireTab(unreadFire>0?"burn":"write")};
+$("closeFire").onclick=()=>{$("fireScreen").classList.remove("open");fireFx.stop()};
+$("ftWrite").onclick=()=>setFireTab("write");$("ftBurn").onclick=()=>setFireTab("burn");
+$("fireThrow").onclick=async()=>{
+ const text=$("fireText").value.trim();
+ if(!text){toast(t("toastWriteFirst","Сначала напиши послание"));return}
+ if(!confirm(t("fireThrowConfirm","Бросить письмо в костёр? Достать его оттуда уже не получится.")))return;
+ const btn=$("fireThrow");btn.disabled=true;
+ try{
+  await api("/fire",{method:"POST",body:JSON.stringify({text})});
+  $("fireText").classList.add("throwing");fireFx.burst();toast(t("fireSent","Письмо в костре 🔥"));
+  setTimeout(()=>{$("fireText").value="";$("fireText").classList.remove("throwing");btn.disabled=false;loadMine()},750);
+ }catch(error){toast(error.message);btn.disabled=false}
+};
 // ---------- Шёпот ветра ----------
 const whisperIsOpen=()=>$("whisperScreen").classList.contains("open");
 let whisperQuote="";
