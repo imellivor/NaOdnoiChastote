@@ -283,6 +283,33 @@ async function initDb() {
     "ALTER TABLE channel_users ADD COLUMN IF NOT EXISTS whisper_seen_id BIGINT"
   );
 
+  // Костёр: письма «выговориться». После сожжения текст стирается из базы
+  // совсем (остаётся только отметка «сожжено», чтобы автор это видел).
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS channel_fire_letters (
+      id BIGSERIAL PRIMARY KEY,
+      author_id BIGINT NOT NULL
+        REFERENCES channel_users(id) ON DELETE CASCADE,
+      body TEXT
+        CHECK (body IS NULL OR char_length(body) BETWEEN 1 AND 2000),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      burned_at TIMESTAMPTZ,
+      CHECK (
+        (burned_at IS NULL AND body IS NOT NULL) OR
+        (burned_at IS NOT NULL AND body IS NULL)
+      )
+    )
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS channel_fire_letters_author_idx
+    ON channel_fire_letters(author_id, id DESC)
+  `);
+
+  await pool.query(
+    "ALTER TABLE channel_users ADD COLUMN IF NOT EXISTS fire_seen_id BIGINT"
+  );
+
   // Один раз при обновлении: всё, что уже есть на дереве, считаем прочитанным.
   const seenInit = await pool.query(
     "SELECT 1 FROM channel_meta WHERE key = 'tree_seen_init'"
@@ -1167,6 +1194,162 @@ app.delete("/api/whispers/:id", requireAuth, async (req, res) => {
 });
 
 // ==========================================
+// 14.2. КОСТЁР (выговориться и сжечь)
+// ==========================================
+// Автор не может удалить своё письмо. Сжечь может только вторая участница,
+// и тогда текст стирается из базы навсегда.
+
+// Мои письма: пока не сожжены, вижу текст; сожжённые показываются без текста.
+app.get("/api/fire/mine", requireAuth, async (req, res) => {
+  const result = await pool.query(
+    `SELECT id, body, created_at, burned_at
+     FROM channel_fire_letters
+     WHERE author_id = $1
+     ORDER BY id DESC
+     LIMIT 100`,
+    [req.session.user.id]
+  );
+
+  res.json({
+    letters: result.rows.map((row) => ({
+      id: Number(row.id),
+      text: row.burned_at ? null : row.body,
+      burned: Boolean(row.burned_at),
+      createdAt: row.created_at
+    }))
+  });
+});
+
+// Письма для меня: запечатанные, без текста.
+app.get("/api/fire/incoming", requireAuth, async (req, res) => {
+  const result = await pool.query(
+    `SELECT id, created_at
+     FROM channel_fire_letters
+     WHERE author_id <> $1 AND burned_at IS NULL
+     ORDER BY id DESC
+     LIMIT 100`,
+    [req.session.user.id]
+  );
+
+  res.json({
+    letters: result.rows.map((row) => ({
+      id: Number(row.id),
+      createdAt: row.created_at
+    }))
+  });
+});
+
+// Бросить письмо в костёр.
+app.post("/api/fire", requireAuth, async (req, res) => {
+  const { text } = req.body || {};
+
+  if (
+    typeof text !== "string" ||
+    !text.trim() ||
+    text.trim().length > 2000
+  ) {
+    return res.status(400).json({
+      error: "Письмо должно быть от 1 до 2000 символов."
+    });
+  }
+
+  const result = await pool.query(
+    `INSERT INTO channel_fire_letters (author_id, body)
+     VALUES ($1, $2)
+     RETURNING id, created_at`,
+    [req.session.user.id, text.trim()]
+  );
+
+  res.status(201).json({
+    id: Number(result.rows[0].id),
+    createdAt: result.rows[0].created_at
+  });
+});
+
+// Отметить, что письма для меня просмотрены (гасит значок).
+app.post("/api/fire/seen", requireAuth, async (req, res) => {
+  const upTo = Number(req.body?.upTo);
+
+  if (!Number.isSafeInteger(upTo) || upTo < 0) {
+    return res.status(400).json({
+      error: "Некорректный номер."
+    });
+  }
+
+  await pool.query(
+    `UPDATE channel_users
+     SET fire_seen_id = GREATEST(
+       COALESCE(fire_seen_id, 0),
+       LEAST($2::bigint, (SELECT COALESCE(MAX(id), 0) FROM channel_fire_letters))
+     )
+     WHERE id = $1`,
+    [req.session.user.id, upTo]
+  );
+
+  res.json({
+    ok: true
+  });
+});
+
+// Прочитать чужое письмо (только если оно ещё не сожжено и не моё).
+app.get("/api/fire/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "Некорректный номер письма."
+    });
+  }
+
+  const result = await pool.query(
+    `SELECT id, body FROM channel_fire_letters
+     WHERE id = $1 AND author_id <> $2 AND burned_at IS NULL`,
+    [id, req.session.user.id]
+  );
+
+  const row = result.rows[0];
+
+  if (!row) {
+    return res.status(404).json({
+      error: "Письмо не найдено."
+    });
+  }
+
+  res.json({
+    id: Number(row.id),
+    text: row.body
+  });
+});
+
+// Сжечь чужое письмо: текст стирается навсегда.
+app.post("/api/fire/:id/burn", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "Некорректный номер письма."
+    });
+  }
+
+  const result = await pool.query(
+    `UPDATE channel_fire_letters
+     SET body = NULL, burned_at = NOW()
+     WHERE id = $1 AND author_id <> $2 AND burned_at IS NULL`,
+    [id, req.session.user.id]
+  );
+
+  if (result.rowCount === 0) {
+    return res.status(404).json({
+      error: "Письмо не найдено или уже сожжено."
+    });
+  }
+
+  res.json({
+    ok: true
+  });
+});
+
+// ==========================================
 // 15. ОБНОВЛЕНИЕ ПРИСУТСТВИЯ
 // ==========================================
 
@@ -1227,6 +1410,17 @@ app.get("/api/presence", requireAuth, async (req, res) => {
     [req.session.user.id]
   );
 
+  const unreadFire = await pool.query(
+    `SELECT COUNT(*)::int AS n
+     FROM channel_fire_letters f
+     WHERE f.author_id <> $1
+       AND f.burned_at IS NULL
+       AND f.id > COALESCE(
+         (SELECT fire_seen_id FROM channel_users WHERE id = $1), 0
+       )`,
+    [req.session.user.id]
+  );
+
   const result = await pool.query(`
     SELECT
       id,
@@ -1242,6 +1436,7 @@ app.get("/api/presence", requireAuth, async (req, res) => {
   res.json({
     unreadPosts: unread.rows[0].n,
     unreadWhispers: unreadWhispers.rows[0].n,
+    unreadFire: unreadFire.rows[0].n,
     catches,
     users: result.rows.map((row) => ({
       id: Number(row.id),
