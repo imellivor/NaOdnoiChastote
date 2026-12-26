@@ -74,6 +74,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .dockbtn:active{transform:scale(.985)}
 .dockbtn small{display:block;margin-top:2px;font:10px system-ui,sans-serif;letter-spacing:.12em;color:#9c8bb5}
 .dockbtn.soon{border-style:dashed;opacity:.85}
+#openHouse #houseBtnText{text-decoration:line-through;text-decoration-color:rgba(255,190,145,.9);text-decoration-thickness:1.5px;text-decoration-skip-ink:none}
 .dockbtn .badge{top:-9px;right:8px;min-width:22px;height:22px;padding:0 6px;font:700 12px/22px system-ui,sans-serif}
 .whisper-panel{height:100%;min-height:0;display:flex;flex-direction:column}
 .whispers{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:4px 2px 10px}
@@ -101,7 +102,9 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 .writebar{display:block;width:100%;margin-top:8px;min-height:38px;padding:8px 10px;border:1px solid rgba(207,169,255,.45);border-radius:14px;background:rgba(13,10,23,.8);color:#e8d2ff;font-size:13px}
 .writebar:active{transform:scale(.99)}
 .dockbtn.fire{border-color:rgba(255,170,100,.65);color:#ffd9b8;background:linear-gradient(160deg,rgba(60,26,14,.9),rgba(18,12,24,.9));box-shadow:0 0 16px rgba(255,130,50,.18)}
-.fire-stage{display:block;width:100%;height:150px;margin:14px 0 0;border-radius:16px;background:radial-gradient(ellipse at 50% 100%,rgba(90,35,12,.55),rgba(8,6,14,.95) 70%);border:1px solid rgba(255,150,80,.25)}
+.fire-stage{position:relative;display:block;width:100%;height:150px;margin:14px 0 0;overflow:hidden;border-radius:16px;background:#0b0b17;border:1px solid rgba(201,164,255,.25);box-shadow:inset 0 0 24px rgba(0,0,0,.38)}
+.fire-stage img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 67%;opacity:.94}
+.fire-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,7,17,.06),rgba(8,7,17,.25))}
 .fire-tabs{display:flex;gap:6px;margin:6px 0 12px}
 .fire-tabs button{position:relative;flex:1;padding:11px 6px;border-radius:14px;border:1px solid rgba(255,184,132,.3);background:transparent;color:#d9c4cf;font:13px system-ui,sans-serif}
 .fire-tabs button.on{background:linear-gradient(105deg,rgba(120,70,40,.75),rgba(70,50,110,.75));border-color:rgba(255,184,132,.75);color:#fff1e6}
@@ -190,7 +193,7 @@ textarea{min-height:108px;resize:vertical}textarea:focus,input:focus{border-colo
 <section class="screen" id="fireScreen">
 <div class="panel fire-panel">
  <div class="panel-head"><h2 id="fireTitle">Костёр</h2><button class="close" id="closeFire" aria-label="Закрыть">×</button></div>
- <canvas class="fire-stage" id="fireCanvas" aria-hidden="true"></canvas>
+ <div class="fire-stage" aria-hidden="true"><img src="fire-ash.jpg" alt=""></div>
  <p class="board-intro" id="fireIntro">Здесь можно выговориться про всё, что бесит, злит или обидно. Письмо уйдёт в огонь, а вторая сожжёт его, не споря и не отвечая. Вернуть или удалить своё письмо нельзя.</p>
  <div class="fire-tabs"><button type="button" class="on" id="ftWrite">Написать</button><button type="button" id="ftBurn"><span id="ftBurnText">Сжечь письма</span><span id="fireTabCount"></span><span class="badge" id="fireTabBadge" hidden>0</span></button></div>
  <div id="fireWrite">
@@ -558,45 +561,6 @@ $("newsBtn").onclick=()=>{
 };
 $("closeNews").onclick=()=>$("newsScreen").classList.remove("open");
 // ---------- Костёр ----------
-const fireFx=(function(){
- const c=$("fireCanvas"),ctx=c.getContext("2d");
- let w=0,h=0,run=false,boost=0,parts=[],last=0,raf=0;
- const calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- function size(){const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);w=Math.max(1,r.width);h=Math.max(1,r.height);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
- function emit(n){for(let i=0;i<n;i++)parts.push({x:w/2+(Math.random()-.5)*w*.16,y:h-22,vx:(Math.random()-.5)*16,vy:-(38+Math.random()*58)*(1+boost*.35),life:0,max:.8+Math.random()*.9,size:9+Math.random()*15,ember:Math.random()<.16})}
- function logs(){
-  ctx.save();ctx.translate(w/2,h-14);
-  [-.32,.32].forEach(a=>{ctx.save();ctx.rotate(a);const g=ctx.createLinearGradient(0,-8,0,8);g.addColorStop(0,"#3a2416");g.addColorStop(1,"#1a0f09");ctx.fillStyle=g;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-w*.17,-7,w*.34,14,7);else ctx.rect(-w*.17,-7,w*.34,14);ctx.fill();ctx.restore()});
-  ctx.restore();
- }
- function draw(dt){
-  ctx.clearRect(0,0,w,h);
-  const gl=ctx.createRadialGradient(w/2,h-20,4,w/2,h-20,w*.5);gl.addColorStop(0,"rgba(255,140,50,"+(.45+boost*.12)+")");gl.addColorStop(1,"rgba(255,90,20,0)");ctx.fillStyle=gl;ctx.fillRect(0,0,w,h);
-  logs();
-  boost=Math.max(0,boost-dt*1.4);
-  emit(Math.round((70+boost*160)*dt+Math.random()));
-  ctx.globalCompositeOperation="lighter";
-  parts=parts.filter(p=>p.life<p.max);
-  parts.forEach(p=>{
-   p.life+=dt;p.x+=p.vx*dt+Math.sin(p.life*7+p.y)*.35;p.y+=p.vy*dt;p.vy*=.992;const k=p.life/p.max;
-   if(p.ember){ctx.fillStyle="rgba(255,"+(180-k*90|0)+",60,"+(1-k)+")";ctx.beginPath();ctx.arc(p.x,p.y,1.3+(1-k)*1.2,0,6.3);ctx.fill();return}
-   const r=p.size*(1-k*.75),a=(1-k)*.55,col=k<.3?[255,215,120]:k<.65?[255,140,40]:[220,60,20];
-   const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
-   g.addColorStop(0,"rgba("+col[0]+","+col[1]+","+col[2]+","+a+")");g.addColorStop(1,"rgba("+col[0]+","+col[1]+","+col[2]+",0)");
-   ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.3);ctx.fill();
-  });
-  ctx.globalCompositeOperation="source-over";
- }
- function loop(ts){if(!run)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;draw(dt)}
- window.addEventListener("resize",()=>{if(run)size()});
- return{
-  start(){if(run)return;size();parts=[];last=0;
-   if(calm){for(let i=0;i<90;i++){emit(1);const p=parts[parts.length-1];p.life=Math.random()*p.max*.7;p.y-=p.life*40}draw(.016);return}
-   run=true;requestAnimationFrame(loop)},
-  stop(){run=false;cancelAnimationFrame(raf)},
-  burst(){boost=Math.min(3,boost+2)}
- };
-})();
 const fireIsOpen=()=>$("fireScreen").classList.contains("open");
 let fireTab="write";
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -636,7 +600,7 @@ function incomingCard(l){
  const doBurn=async()=>{
   try{
    await api("/fire/"+l.id+"/burn",{method:"POST",body:"{}"});
-   card.classList.add("burning");fireFx.burst();toast(t("fireBurnedToast","Сожжено. Пепел развеян 🔥"));
+   card.classList.add("burning");toast(t("fireBurnedToast","Сожжено. Пепел развеян 🔥"));
    setTimeout(()=>{card.remove();const left=$("fireIncoming").children.length;$("fireTabCount").textContent=left?" · "+left:"";if(!left)$("fireIncoming").append(mk("div","empty",t("fireIncomingEmpty","Писем для сожжения нет. Тихо и спокойно ✨")))},1500);
   }catch(error){toast(error.message)}
  };
@@ -655,8 +619,8 @@ async function loadIncoming(){
   try{await api("/fire/seen",{method:"POST",body:JSON.stringify({upTo:maxId})});setFireUnread(0)}catch(_){}
  }catch(error){toast(error.message)}
 }
-$("openFire").onclick=()=>{$("fireScreen").classList.add("open");fireFx.start();setFireTab(unreadFire>0?"burn":"write")};
-$("closeFire").onclick=()=>{$("fireScreen").classList.remove("open");fireFx.stop()};
+$("openFire").onclick=()=>{$("fireScreen").classList.add("open");setFireTab(unreadFire>0?"burn":"write")};
+$("closeFire").onclick=()=>{$("fireScreen").classList.remove("open");};
 $("ftWrite").onclick=()=>setFireTab("write");$("ftBurn").onclick=()=>setFireTab("burn");
 $("fireThrow").onclick=async()=>{
  const text=$("fireText").value.trim();
@@ -665,7 +629,7 @@ $("fireThrow").onclick=async()=>{
  const btn=$("fireThrow");btn.disabled=true;
  try{
   await api("/fire",{method:"POST",body:JSON.stringify({text})});
-  $("fireText").classList.add("throwing");fireFx.burst();toast(t("fireSent","Письмо в костре 🔥"));
+  $("fireText").classList.add("throwing");toast(t("fireSent","Письмо в костре 🔥"));
   setTimeout(()=>{$("fireText").value="";$("fireText").classList.remove("throwing");btn.disabled=false;loadMine()},750);
  }catch(error){toast(error.message);btn.disabled=false}
 };
@@ -807,6 +771,7 @@ $("delBtn").onclick=async()=>{
   let width = 0;
   let height = 0;
   let particles = [];
+  let ashParticles = [];
   let animationId = null;
 
   const colors = [
@@ -829,6 +794,22 @@ $("delBtn").onclick=async()=>{
     };
   }
 
+  function createAshParticle(randomY = false) {
+    return {
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -8,
+      size: Math.random() * 1.15 + 0.45,
+      fall: Math.random() * 0.16 + 0.045,
+      drift: (Math.random() - 0.5) * 0.12,
+      sway: Math.random() * 0.28 + 0.06,
+      phase: Math.random() * Math.PI * 2,
+      rotation: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 0.012,
+      alpha: Math.random() * 0.13 + 0.045,
+      flake: Math.random() < 0.28
+    };
+  }
+
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     width = window.innerWidth;
@@ -837,8 +818,10 @@ $("delBtn").onclick=async()=>{
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const count = width < 600 ? 48 : 76;
+    const count = width < 600 ? 42 : 68;
     particles = Array.from({ length: count }, () => createParticle(true));
+    const ashCount = width < 600 ? 24 : 38;
+    ashParticles = Array.from({ length: ashCount }, () => createAshParticle(true));
   }
 
   function draw() {
@@ -866,7 +849,39 @@ $("delBtn").onclick=async()=>{
       }
     }
 
+    // Тихий пепел: матовые серо-лиловые хлопья без свечения, медленно плывущие сквозь экран.
     ctx.shadowBlur = 0;
+    for (let i = 0; i < ashParticles.length; i++) {
+      const p = ashParticles[i];
+      p.phase += 0.012;
+      p.rotation += p.spin;
+      p.y += p.fall;
+      p.x += p.drift + Math.sin(p.phase) * p.sway;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = `rgba(174,166,181,${p.alpha})`;
+      if (p.flake) {
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size * 1.4);
+        ctx.lineTo(p.size * 0.8, -p.size * 0.2);
+        ctx.lineTo(p.size * 0.35, p.size);
+        ctx.lineTo(-p.size * 0.65, p.size * 0.45);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size * 0.7, p.size * 1.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      if (p.y > height + 12 || p.x < -18 || p.x > width + 18) {
+        ashParticles[i] = createAshParticle();
+      }
+    }
+
     animationId = requestAnimationFrame(draw);
   }
 
