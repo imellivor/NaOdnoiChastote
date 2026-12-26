@@ -798,14 +798,14 @@ $("delBtn").onclick=async()=>{
     return {
       x: Math.random() * width,
       y: randomY ? Math.random() * height : -8,
-      size: Math.random() * 1.15 + 0.45,
-      fall: Math.random() * 0.16 + 0.045,
-      drift: (Math.random() - 0.5) * 0.12,
-      sway: Math.random() * 0.28 + 0.06,
+      size: Math.random() * 1.9 + 1.15,
+      fall: Math.random() * 0.22 + 0.075,
+      drift: (Math.random() - 0.5) * 0.2,
+      sway: Math.random() * 0.42 + 0.12,
       phase: Math.random() * Math.PI * 2,
       rotation: Math.random() * Math.PI,
       spin: (Math.random() - 0.5) * 0.012,
-      alpha: Math.random() * 0.13 + 0.045,
+      alpha: Math.random() * 0.22 + 0.18,
       flake: Math.random() < 0.28
     };
   }
@@ -820,7 +820,7 @@ $("delBtn").onclick=async()=>{
 
     const count = width < 600 ? 42 : 68;
     particles = Array.from({ length: count }, () => createParticle(true));
-    const ashCount = width < 600 ? 24 : 38;
+    const ashCount = width < 600 ? 46 : 72;
     ashParticles = Array.from({ length: ashCount }, () => createAshParticle(true));
   }
 
@@ -849,7 +849,7 @@ $("delBtn").onclick=async()=>{
       }
     }
 
-    // Тихий пепел: матовые серо-лиловые хлопья без свечения, медленно плывущие сквозь экран.
+    // Пепел: заметные матовые серо-лиловые хлопья разного размера, медленно кружатся и опускаются.
     ctx.shadowBlur = 0;
     for (let i = 0; i < ashParticles.length; i++) {
       const p = ashParticles[i];
@@ -861,7 +861,7 @@ $("delBtn").onclick=async()=>{
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rotation);
-      ctx.fillStyle = `rgba(174,166,181,${p.alpha})`;
+      ctx.fillStyle = `rgba(190,183,196,${p.alpha})`;
       if (p.flake) {
         ctx.beginPath();
         ctx.moveTo(0, -p.size * 1.4);
